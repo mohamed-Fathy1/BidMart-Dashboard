@@ -32,12 +32,12 @@ import {
 import type { ShipmentDetail } from '@/types/api'
 
 export const shipmentKeys = createResourceKeys<ListShipmentsParams>('shipments')
-export const shippingCaseKeys = createResourceKeys<ListShippingCasesParams>('shipping-cases')
-export const statusMappingsKey = ['shipping', 'status-mappings'] as const
-export const aramexCredentialsKey = ['shipping', 'aramex-credentials'] as const
+const shippingCaseKeys = createResourceKeys<ListShippingCasesParams>('shipping-cases')
+const statusMappingsKey = ['shipping', 'status-mappings'] as const
+const aramexCredentialsKey = ['shipping', 'aramex-credentials'] as const
 
 /** `/admin/*` answers in English, so known codes are translated here. */
-export const SHIPPING_ERROR_KEYS: Record<string, string> = {
+const SHIPPING_ERROR_KEYS: Record<string, string> = {
   SHIPMENT_NOT_FOUND: 'shipping:errors.shipment_not_found',
   SHIPMENT_NOT_OPEN: 'shipping:errors.shipment_not_open',
   SHIPMENT_NOT_READY: 'shipping:errors.shipment_not_ready',
@@ -62,19 +62,25 @@ const DETAIL_STALE_CODES = ['SHIPMENT_CREATION_FAILED', 'SHIPPING_RATE_UNAVAILAB
  * Aramex reloads the shipment so its `lastError` shows.
  */
 function useShippingMutation<TArgs, TData>(
-  opts: ResourceMutationOptions<TArgs, TData> & { shipmentId?: (args: TArgs) => string },
+  opts: ResourceMutationOptions<TArgs, TData> & {
+    shipmentId?: (args: TArgs) => string
+    /** Replaces the default "open the Aramex account page" toast for this endpoint. */
+    notConfiguredKey?: string
+  },
 ) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { shipmentId, ...rest } = opts
+  const { shipmentId, notConfiguredKey, ...rest } = opts
   return useResourceMutation<TArgs, TData>({
     ...rest,
     errorKeyByCode: { ...SHIPPING_ERROR_KEYS, ...rest.errorKeyByCode },
     silentCodes: ['SHIPPING_NOT_CONFIGURED', ...(rest.silentCodes ?? [])],
     onError: (error, args) => {
       const code = extractApiErrorCode(error)
-      if (code === 'SHIPPING_NOT_CONFIGURED') {
+      if (code === 'SHIPPING_NOT_CONFIGURED' && notConfiguredKey) {
+        toast.error(t(notConfiguredKey), { id: 'shipping-not-configured' })
+      } else if (code === 'SHIPPING_NOT_CONFIGURED') {
         toast.error(t('shipping:errors.not_configured'), {
           id: 'shipping-not-configured',
           duration: 8000,
@@ -114,9 +120,10 @@ export function useStatusMappingsQuery() {
   })
 }
 
-export function useShippingCasesQuery(params: ListShippingCasesParams) {
+export function useShippingCasesQuery(params: ListShippingCasesParams, enabled = true) {
   return useQuery({
     queryKey: shippingCaseKeys.list(params),
+    enabled,
     queryFn: () => listShippingCases(params),
     placeholderData: keepPreviousData,
   })
@@ -148,12 +155,17 @@ function usePutDetail() {
 
 export function useRetryShipmentMutation() {
   const putDetail = usePutDetail()
+  const queryClient = useQueryClient()
   return useShippingMutation({
     mutationFn: (id: string) => retryShipment(id),
     shipmentId: (id) => id,
     successKey: 'shipping:actions.retry_success',
     errorKey: 'shipping:errors.retry_failed',
     onSuccess: putDetail,
+    onError: (_error, id) => {
+      // A timed-out retry may still have created the shipment at Aramex.
+      void queryClient.invalidateQueries({ queryKey: shipmentKeys.detail(id) })
+    },
   })
 }
 
@@ -240,6 +252,7 @@ export function useSaveAramexCredentialsMutation() {
     mutationFn: (payload: SaveAramexCredentialsPayload) => saveAramexCredentials(payload),
     successKey: 'shipping:aramex.save_success',
     errorKey: 'shipping:errors.aramex_save_failed',
+    notConfiguredKey: 'shipping:errors.aramex_server_key_missing',
     onSuccess: (status) => queryClient.setQueryData(aramexCredentialsKey, status),
   })
 }

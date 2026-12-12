@@ -76,7 +76,8 @@
       "kg": "kg",
       "cm": "cm",
       "hours": "h",
-      "minutes": "min"
+      "minutes": "min",
+      "sar": "SAR"
     },
     "warnings": {
       "shipment_exceeds_band": "Max parcel weight ({{shipment}} kg) is above the standard weight band ({{band}} kg). A parcel opened at the flat fee can fill past the band at no extra charge to the buyer, while Aramex bills the actual weight."

@@ -18,6 +18,7 @@ import {
 import type { ApiRejection } from '@/lib/axios'
 import type { ShipmentDetail, ShipmentStatus, WeightChargeResult } from '@/types/api'
 import { format } from '@/lib/format'
+import { isMappableStatus } from '@/features/shipping/shipping.schema'
 import { PERMISSIONS, usePermission } from '@/lib/permissions'
 import { Can } from '@/components/permissions/can'
 import { PageHeader } from '@/components/shared/page-header'
@@ -69,6 +70,8 @@ function writeSimulatorOff() {
  * charge made in this tab locks the action for that shipment until reload.
  */
 const weightChargesThisSession = new Map<string, WeightChargeResult>()
+/** Charges whose request failed without a clear answer; one may exist at the server. */
+const weightUncertainThisSession = new Set<string>()
 
 const TERMINAL: readonly ShipmentStatus[] = ['DELIVERED', 'RETURNED_TO_SELLER', 'CANCELLED']
 
@@ -84,7 +87,7 @@ function findStatusMismatch(
   if (!mappings || detail.events.length === 0 || TERMINAL.includes(detail.status)) return null
   const latest = detail.events.reduce((a, b) => (a.occurredAt >= b.occurredAt ? a : b))
   const mapped = mappings.find((m) => m.updateCode === latest.updateCode.trim().toUpperCase())
-  if (!mapped || mapped.status === detail.status) return null
+  if (!mapped || !isMappableStatus(mapped.status) || mapped.status === detail.status) return null
   return { code: latest.updateCode, mapped: mapped.status }
 }
 
@@ -103,6 +106,7 @@ export function ShipmentDetailPage({ id }: ShipmentDetailPageProps) {
   const [weightResult, setWeightResult] = useState<WeightChargeResult | null>(
     () => weightChargesThisSession.get(id) ?? null,
   )
+  const [weightUncertain, setWeightUncertain] = useState(() => weightUncertainThisSession.has(id))
 
   const labelMutation = useShipmentLabelMutation()
   const retryMutation = useRetryShipmentMutation()
@@ -197,10 +201,15 @@ export function ShipmentDetailPage({ id }: ShipmentDetailPageProps) {
           size="sm"
           variant="outline"
           onClick={() => setWeightOpen(true)}
-          disabled={detail.orders.length === 0}
+          disabled={detail.orders.length === 0 || weightUncertain}
+          title={weightUncertain ? t('shipping:weight.uncertain') : undefined}
         >
           <Scale className="size-4" />
-          {weightResult ? t('shipping:actions.weight_charged') : t('shipping:actions.weight')}
+          {weightResult
+            ? t('shipping:actions.weight_charged')
+            : weightUncertain
+              ? t('shipping:actions.weight_uncertain')
+              : t('shipping:actions.weight')}
         </Button>
         {showSimulator && (
           <Button size="sm" variant="outline" onClick={() => setSimulateOpen(true)}>
@@ -309,7 +318,7 @@ export function ShipmentDetailPage({ id }: ShipmentDetailPageProps) {
           />
           <DetailField
             label={t('shipping:fields.pickup_date')}
-            value={detail.pickupDate ? format.date(detail.pickupDate) : null}
+            value={detail.pickupDate ? format.calendarDate(detail.pickupDate) : null}
           />
           <DetailField
             label={t('shipping:fields.handling_deadline')}
@@ -417,6 +426,7 @@ export function ShipmentDetailPage({ id }: ShipmentDetailPageProps) {
 
       {showSimulator && (
         <SimulateTrackingDialog
+          key={simulateOpen ? 'open' : 'closed'}
           open={simulateOpen}
           onOpenChange={setSimulateOpen}
           isLoading={simulateMutation.isPending}
@@ -438,6 +448,11 @@ export function ShipmentDetailPage({ id }: ShipmentDetailPageProps) {
         onCharged={(res) => {
           weightChargesThisSession.set(id, res)
           setWeightResult(res)
+        }}
+        onUncertain={() => {
+          weightUncertainThisSession.add(id)
+          setWeightUncertain(true)
+          setWeightOpen(false)
         }}
       />
     </div>
@@ -464,7 +479,11 @@ function Notice({ title, children }: NoticeProps) {
   )
 }
 
-function IntegrationLog({ logs }: { logs: ShipmentDetail['logs'] }) {
+interface IntegrationLogProps {
+  logs: ShipmentDetail['logs']
+}
+
+function IntegrationLog({ logs }: IntegrationLogProps) {
   const { t } = useTranslation()
   return (
     <Card>
@@ -514,7 +533,12 @@ function IntegrationLog({ logs }: { logs: ShipmentDetail['logs'] }) {
   )
 }
 
-function LogPayload({ label, payload }: { label: string; payload: Record<string, unknown> | null }) {
+interface LogPayloadProps {
+  label: string
+  payload: Record<string, unknown> | null
+}
+
+function LogPayload({ label, payload }: LogPayloadProps) {
   if (!payload) return null
   return (
     <div className="space-y-1">

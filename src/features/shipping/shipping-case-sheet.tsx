@@ -33,18 +33,31 @@ interface ShippingCaseSheetProps {
   shippingCase: ShippingCase | null
   /** Other cases on the same order in the loaded page, to avoid paying twice. */
   siblingCount: number
+  /** Credits already paid by earlier resolved cases on the same order. */
+  priorPaid: number
   onClose: () => void
 }
 
 const EMPTY: ResolveCaseValues = { refundToBuyer: '0', refundToSeller: '0', note: '' }
 
-export function ShippingCaseSheet({ shippingCase, siblingCount, onClose }: ShippingCaseSheetProps) {
+export function ShippingCaseSheet({ shippingCase, siblingCount, priorPaid, onClose }: ShippingCaseSheetProps) {
   const { t } = useTranslation()
   return (
     <Sheet open={!!shippingCase} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side={i18n.dir() === 'rtl' ? 'left' : 'right'}
         className="w-full gap-0 overflow-y-auto bg-card sm:max-w-xl"
+        onOpenAutoFocus={(e) => {
+          // The operator reads the report before deciding; focusing the credit input selects its value.
+          e.preventDefault()
+          const heading = e.currentTarget instanceof HTMLElement
+            ? e.currentTarget.querySelector('[data-slot="sheet-title"]')
+            : null
+          if (heading instanceof HTMLElement) {
+            heading.tabIndex = -1
+            heading.focus()
+          }
+        }}
       >
         {shippingCase && (
           <>
@@ -61,6 +74,7 @@ export function ShippingCaseSheet({ shippingCase, siblingCount, onClose }: Shipp
               key={shippingCase.id}
               shippingCase={shippingCase}
               siblingCount={siblingCount}
+              priorPaid={priorPaid}
               onClose={onClose}
             />
           </>
@@ -73,10 +87,11 @@ export function ShippingCaseSheet({ shippingCase, siblingCount, onClose }: Shipp
 interface CaseBodyProps {
   shippingCase: ShippingCase
   siblingCount: number
+  priorPaid: number
   onClose: () => void
 }
 
-function CaseBody({ shippingCase: c, siblingCount, onClose }: CaseBodyProps) {
+function CaseBody({ shippingCase: c, siblingCount, priorPaid, onClose }: CaseBodyProps) {
   const { t } = useTranslation()
   const canViewReports = usePermission(PERMISSIONS.reports.view)
   const canManage = usePermission(PERMISSIONS.shipments.manage)
@@ -174,7 +189,7 @@ function CaseBody({ shippingCase: c, siblingCount, onClose }: CaseBodyProps) {
           />
         </dl>
       ) : (
-        canManage && <ResolveForm shippingCase={c} siblingCount={siblingCount} onDone={onClose} />
+        canManage && <ResolveForm shippingCase={c} siblingCount={siblingCount} priorPaid={priorPaid} onDone={onClose} />
       )}
     </div>
   )
@@ -183,15 +198,17 @@ function CaseBody({ shippingCase: c, siblingCount, onClose }: CaseBodyProps) {
 interface ResolveFormProps {
   shippingCase: ShippingCase
   siblingCount: number
+  priorPaid: number
   onDone: () => void
 }
 
-function ResolveForm({ shippingCase: c, siblingCount, onDone }: ResolveFormProps) {
+function ResolveForm({ shippingCase: c, siblingCount, priorPaid, onDone }: ResolveFormProps) {
   const { t } = useTranslation()
   const [confirmOpen, setConfirmOpen] = useState(false)
   const mutation = useResolveShippingCaseMutation()
+  const remaining = Math.max(0, Math.round((c.orderTotal - priorPaid) * 100) / 100)
   const form = useForm<ResolveCaseValues>({
-    resolver: zodResolver(resolveCaseSchema(c.orderTotal)),
+    resolver: zodResolver(resolveCaseSchema(remaining)),
     defaultValues: EMPTY,
     mode: 'onChange',
   })
@@ -213,6 +230,15 @@ function ResolveForm({ shippingCase: c, siblingCount, onDone }: ResolveFormProps
           <p className="flex gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200/70">
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-600" aria-hidden />
             {t('shipping:cases.sibling_warning', { count: siblingCount })}
+          </p>
+        )}
+        {priorPaid > 0 && (
+          <p className="flex gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200/70">
+            <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-600" aria-hidden />
+            {t('shipping:cases.prior_paid_warning', {
+              paid: money(priorPaid),
+              remaining: money(remaining),
+            })}
           </p>
         )}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -242,13 +268,13 @@ function ResolveForm({ shippingCase: c, siblingCount, onDone }: ResolveFormProps
             />
             {errors.refundToSeller?.message && (
               <p className="text-xs text-destructive">
-                {t(errors.refundToSeller.message, { total: money(c.orderTotal) })}
+                {t(errors.refundToSeller.message, { total: money(remaining) })}
               </p>
             )}
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
-          {t('shipping:cases.funding_hint', { total: money(c.orderTotal) })}
+          {t('shipping:cases.funding_hint', { total: money(remaining) })}
         </p>
         <div className="grid gap-2">
           <Label htmlFor="case-note">{t('shipping:cases.fields.note')}</Label>

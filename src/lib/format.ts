@@ -107,6 +107,19 @@ export const format = {
    * midnight, so it is formatted in UTC or it prints the previous month west of
    * Greenwich. Malformed keys are returned unchanged.
    */
+  /** A `YYYY-MM-DD` calendar day; formatted in UTC so it never shifts a day in western time zones. */
+  calendarDate(yyyyMmDd: string): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(yyyyMmDd)
+    if (!match) return yyyyMmDd
+    const d = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])))
+    return new Intl.DateTimeFormat(getDateLocale(), {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    }).format(d)
+  },
+
   month(yyyyMm: string, opts?: { withYear?: boolean }): string {
     const match = /^(\d{4})-(\d{2})$/.exec(yyyyMm)
     if (!match) return yyyyMm

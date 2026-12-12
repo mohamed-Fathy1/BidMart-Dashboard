@@ -5,6 +5,7 @@ import { SHIPMENT_STATUSES } from '@/types/api'
 import { useUrlListState } from '@/lib/use-url-list-state'
 import { useListPageData } from '@/lib/use-list-page-data'
 import { format } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import type { ShipmentsSearch } from '@/routes/_authed.shipping.shipments'
 import { PageHeader } from '@/components/shared/page-header'
 import { SearchInput } from '@/components/shared/search-input'
@@ -26,6 +27,13 @@ export function ShipmentsListPage() {
 
   // Commit the country only once it is a full ISO-2 code (or cleared).
   const [countryDraft, setCountryDraft] = useState(search.country ?? '')
+  const [syncedCountry, setSyncedCountry] = useState(search.country)
+  // Follow the URL (back/forward, clear filters) unless the draft already means the same filter.
+  if (search.country !== syncedCountry) {
+    setSyncedCountry(search.country)
+    const draftFilter = countryDraft.length === 2 ? countryDraft : undefined
+    if (draftFilter !== search.country) setCountryDraft(search.country ?? '')
+  }
   const rangeInvalid = !!search.from && !!search.to && search.from > search.to
 
   const { data: response, isLoading, isError, refetch } = useShipmentsQuery({
@@ -99,13 +107,12 @@ export function ShipmentsListPage() {
         onChange={(e) => {
           const next = e.target.value.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase()
           setCountryDraft(next)
-          if (next.length === 0) setFilter('country', undefined)
-          if (next.length === 2) setFilter('country', next)
+          setFilter('country', next.length === 2 ? next : undefined)
         }}
         aria-label={t('shipping:filters.country')}
         placeholder={t('shipping:filters.country_placeholder')}
-        className="h-8 w-28 font-mono text-sm uppercase"
-        dir="ltr"
+        className={cn('h-8 w-36 text-sm', countryDraft && 'font-mono uppercase')}
+        dir={countryDraft ? 'ltr' : undefined}
       />
       {rangeInvalid && (
         <p id="shipments-range-error" className="w-full text-xs text-destructive">

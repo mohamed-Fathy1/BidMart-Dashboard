@@ -1,5 +1,6 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createResourceKeys, type ResourceKeys } from '@/lib/query-keys'
+import { extractApiErrorCode } from '@/lib/axios'
 import { useResourceMutation } from '@/lib/use-resource-mutation'
 import {
   enforceRejectedRefund,
@@ -77,6 +78,7 @@ export function useOrderDrilldownQuery(orderId: string | undefined) {
 }
 
 export function useEnforceRefundMutation(onSuccess?: () => void) {
+  const queryClient = useQueryClient()
   return useResourceMutation({
     mutationFn: enforceRejectedRefund,
     invalidate: [orderDrilldownKeys.all, financialReportKeys.all, ordersReportKeys.all],
@@ -88,5 +90,11 @@ export function useEnforceRefundMutation(onSuccess?: () => void) {
       WALLET_NOT_FOUND: 'reports:enforce_refund.wallet_not_found',
     },
     onSuccess,
+    onError: (error) => {
+      // The refund changed since the sheet loaded; reload so the button reflects it.
+      if (extractApiErrorCode(error) === 'REFUND_NOT_ENFORCEABLE') {
+        void queryClient.invalidateQueries({ queryKey: orderDrilldownKeys.all })
+      }
+    },
   })
 }

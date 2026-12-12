@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { AlertTriangle } from 'lucide-react'
 import type { WeightChargeResult } from '@/types/api'
 import { format } from '@/lib/format'
+import { extractApiErrorCode } from '@/lib/axios'
 import { FormDialog } from '@/components/shared/form-dialog'
 import { DetailField } from '@/components/shared/detail-field'
 import { Button } from '@/components/ui/button'
@@ -33,6 +34,8 @@ interface WeightDiscrepancyDialogProps {
   /** Set once a charge went through; the dialog then only shows the result. */
   result: WeightChargeResult | null
   onCharged: (result: WeightChargeResult) => void
+  /** The request failed without a clear answer; a charge may exist, so the action locks. */
+  onUncertain: () => void
 }
 
 const EMPTY: WeightDiscrepancyValues = { chargedWeightKg: '', amount: '', note: '' }
@@ -44,9 +47,13 @@ export function WeightDiscrepancyDialog({
   declaredWeightKg,
   result,
   onCharged,
+  onUncertain,
 }: WeightDiscrepancyDialogProps) {
   const { t } = useTranslation()
-  const [confirming, setConfirming] = useState(false)
+  // When the review step opened. The review and charge steps share one submit button,
+  // so a double-click must not skip the review.
+  const [reviewSince, setReviewSince] = useState<number | null>(null)
+  const confirming = reviewSince !== null
   const mutation = useWeightDiscrepancyMutation()
   const form = useForm<WeightDiscrepancyValues>({
     resolver: zodResolver(weightDiscrepancySchema),
@@ -56,7 +63,7 @@ export function WeightDiscrepancyDialog({
 
   function handleOpenChange(next: boolean) {
     if (!next) {
-      setConfirming(false)
+      setReviewSince(null)
       if (!result) form.reset(EMPTY)
     }
     onOpenChange(next)
@@ -103,11 +110,13 @@ export function WeightDiscrepancyDialog({
 
   const values = form.getValues()
 
-  const submit = form.handleSubmit((v) => {
-    if (!confirming) {
-      setConfirming(true)
+  const submit = form.handleSubmit((v, event) => {
+    const at = event?.timeStamp ?? 0
+    if (reviewSince === null) {
+      setReviewSince(at)
       return
     }
+    if (at - reviewSince < 600) return
     mutation.mutate(
       {
         id: shipmentId,
@@ -119,8 +128,15 @@ export function WeightDiscrepancyDialog({
       },
       {
         onSuccess: (res) => {
-          setConfirming(false)
+          setReviewSince(null)
           onCharged(res)
+        },
+        onError: (error) => {
+          const status = (error as { status?: number }).status
+          if (!extractApiErrorCode(error) || status === undefined || status >= 500) {
+            setReviewSince(null)
+            onUncertain()
+          }
         },
       },
     )
@@ -159,7 +175,7 @@ export function WeightDiscrepancyDialog({
             />
             <DetailField label={t('shipping:weight.note')} value={values.note} span={2} />
           </dl>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(false)}>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setReviewSince(null)}>
             {t('shipping:actions.edit_values')}
           </Button>
         </div>

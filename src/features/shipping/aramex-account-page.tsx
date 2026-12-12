@@ -198,7 +198,11 @@ export function AramexAccountPage() {
   )
 }
 
-function StatusCard({ status }: { status: AramexCredentialsStatus }) {
+interface StatusCardProps {
+  status: AramexCredentialsStatus
+}
+
+function StatusCard({ status }: StatusCardProps) {
   const { t } = useTranslation()
   return (
     <DetailCard title={t('shipping:aramex.status_title')} columns={3}>

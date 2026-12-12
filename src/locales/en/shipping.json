@@ -48,7 +48,7 @@
     "to": "Created to",
     "range_invalid": "The start date is after the end date.",
     "country": "Destination country",
-    "country_placeholder": "Country (SA)"
+    "country_placeholder": "Country code, e.g. SA"
   },
   "columns": {
     "tracking": "Tracking No.",
@@ -103,7 +103,8 @@
     "weight": "Weight discrepancy",
     "weight_charged": "Weight charge sent",
     "edit_values": "Edit values",
-    "close": "Close"
+    "close": "Close",
+    "weight_uncertain": "Charge outcome unknown"
   },
   "retry": {
     "title": "Retry shipment creation",
@@ -131,7 +132,8 @@
     "result_description": "This charge cannot be reversed. The action stays locked for this shipment until you reload.",
     "charged_amount": "Charged",
     "collected_amount": "Collected now",
-    "remainder_hint": "{{amount}} will be taken from the seller's later releases."
+    "remainder_hint": "{{amount}} will be taken from the seller's later releases.",
+    "uncertain": "The last charge request failed without a clear answer and may have gone through. Check the seller wallet before charging again. Reload the page to unlock."
   },
   "log": {
     "title_one": "Integration log ({{count}} entry)",
@@ -199,9 +201,9 @@
     "no_photos": "No photos.",
     "photo_alt": "Case photo {{index}}",
     "resolve_title": "Resolve case",
-    "funding_hint": "Credits are paid by the platform to wallets. The total cannot exceed the order total of {{total}}. Enter 0 for both to close without money.",
-    "sibling_warning_one": "Another case on this order is in this list. Check it before paying again.",
-    "sibling_warning_other": "{{count}} other cases on this order are in this list. Check them before paying again.",
+    "funding_hint": "Credits are paid by the platform to wallets. The total cannot exceed {{total}}. Enter 0 for both to close without money.",
+    "sibling_warning_one": "Another case on this order is open. Check it before paying again.",
+    "sibling_warning_other": "{{count}} other cases on this order are open. Check them before paying again.",
     "resolve_review": "Review decision",
     "confirm_title": "Resolve case for {{ref}}",
     "confirm_description": "Credit {{buyer}} to the buyer and {{seller}} to the seller. This cannot be undone.",
@@ -213,7 +215,8 @@
       "no_data_hint": "Buyer reports of damaged or lost parcels appear here.",
       "no_results_title": "No cases match this filter",
       "no_results_hint": "Clear the status filter."
-    }
+    },
+    "prior_paid_warning": "Earlier resolved cases on this order already paid {{paid}}. The most left to pay is {{remaining}}. Only the latest 100 resolved cases are checked."
   },
   "aramex": {
     "page_title": "Aramex Account",
@@ -262,7 +265,7 @@
     "decimals_3": "Enter a number with up to 3 decimals.",
     "weight_min": "Must be at least 0.001 kg.",
     "amount_min": "Must be at least 0.01.",
-    "exceeds_order_total": "Buyer and seller credits together exceed the order total of {{total}}.",
+    "exceeds_order_total": "Buyer and seller credits together exceed the {{total}} left to pay on this order.",
     "max_10": "Up to 10 characters.",
     "max_20": "Up to 20 characters.",
     "max_50": "Up to 50 characters.",
@@ -295,12 +298,13 @@
     "order_not_found": "Order not found.",
     "wallet_not_found": "Wallet not found.",
     "validation_failed": "Some values were rejected. Check the form and try again.",
-    "retry_failed": "Retry failed.",
+    "retry_failed": "Retry failed. If it timed out, Aramex may have created the shipment anyway. Check the integration log and the Aramex account before retrying again.",
     "refresh_failed": "Tracking could not be refreshed.",
     "simulate_failed": "The tracking code could not be applied.",
     "weight_failed": "The weight charge failed.",
     "mapping_failed": "The mapping could not be saved.",
     "resolve_failed": "The case could not be resolved.",
-    "aramex_save_failed": "The Aramex account could not be saved."
+    "aramex_save_failed": "The Aramex account could not be saved.",
+    "aramex_server_key_missing": "The server encryption key is missing, so credentials cannot be saved. Ask the backend team to set it."
   }
 }
