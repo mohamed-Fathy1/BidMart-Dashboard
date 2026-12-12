@@ -4,13 +4,21 @@
   "read_only_hint": "You have view-only access. Contact an administrator to change these settings.",
   "system": {
     "title": "System settings",
-    "description": "Exchange rate, commissions, contact channels, and social links.",
+    "description": "Exchange rate, commissions, tax, shipping, payment windows, contact channels, and social links.",
     "read_only_hint": "You have view-only access. Contact an administrator to change these settings.",
     "last_updated": "Last updated {{date}}",
     "sections": {
       "financial": {
         "title": "Financial",
-        "description": "Exchange rate, commissions, and payout thresholds."
+        "description": "Exchange rate, commissions, tax, and payout thresholds."
+      },
+      "shipping": {
+        "title": "Shipping",
+        "description": "Flat fee, weight band, and parcel and product limits. Changes apply to new orders; paid orders keep their fee."
+      },
+      "payment_windows": {
+        "title": "Payment windows",
+        "description": "How long buyers and winners have to pay or claim before the order is cancelled or redrawn."
       },
       "contact": {
         "title": "Contact",
@@ -30,6 +38,30 @@
       "referral_amount_sar_hint": "Amount in SAR credited per successful referral (e.g. {{example}}).",
       "min_liquidation_amount_sar": "Minimum liquidation",
       "min_liquidation_amount_sar_hint": "Minimum SAR balance a user can withdraw (e.g. {{example}}).",
+      "tax_percentage": "VAT rate",
+      "tax_percentage_hint": "Percentage added to every product price and checkout total (0–100).",
+      "vat_registration_number": "VAT registration number",
+      "vat_registration_number_hint": "Printed on every order invoice. Leave empty to omit the row. Up to 50 characters.",
+      "flat_shipping_cost": "Flat shipping fee",
+      "flat_shipping_cost_hint": "Charged once per domestic parcel within the weight band, and as the provisional fee on auction and giveaway orders. 0 shows as Free.",
+      "standard_weight_band_kg": "Standard weight band",
+      "standard_weight_band_kg_hint": "Heaviest domestic parcel charged the flat fee. Heavier or international parcels pay the Aramex rate.",
+      "max_shipment_weight_kg": "Max parcel weight",
+      "max_shipment_weight_kg_hint": "Orders from one seller in a live show share a parcel until it reaches this weight.",
+      "max_product_weight_kg": "Max product weight",
+      "max_product_weight_kg_hint": "Heaviest packed unit a product can declare and still be published.",
+      "max_product_dimension_cm": "Max product side",
+      "max_product_dimension_cm_hint": "Longest packed side a product can declare and still be published.",
+      "handling_deadline_hours": "Handling deadline",
+      "handling_deadline_hours_hint": "Seller and admins are reminded if a paid parcel is not Ready to Ship within this time.",
+      "order_payment_window_minutes": "Buy Now payment window",
+      "order_payment_window_minutes_hint": "Minutes a Buy Now order can stay unpaid before it is cancelled.",
+      "auction_payment_window_minutes": "Auction payment window",
+      "auction_payment_window_minutes_hint": "Minutes an auction winner has to complete payment.",
+      "offer_payment_window_hours": "Offer payment window",
+      "offer_payment_window_hours_hint": "Hours an accepted-offer order can stay unpaid before it is cancelled. Whole hours.",
+      "giveaway_claim_deadline_hours": "Giveaway claim deadline",
+      "giveaway_claim_deadline_hours_hint": "Hours a giveaway winner has to claim the prize before it is drawn again.",
       "email": "Support email",
       "phone_numbers": "Phone numbers",
       "whatsapp_numbers": "WhatsApp numbers",
@@ -39,6 +71,15 @@
       "youtube": "YouTube",
       "instagram": "Instagram",
       "facebook": "Facebook"
+    },
+    "units": {
+      "kg": "kg",
+      "cm": "cm",
+      "hours": "h",
+      "minutes": "min"
+    },
+    "warnings": {
+      "shipment_exceeds_band": "Max parcel weight ({{shipment}} kg) is above the standard weight band ({{band}} kg). A parcel opened at the flat fee can fill past the band at no extra charge to the buyer, while Aramex bills the actual weight."
     },
     "phone_field": {
       "country_code_placeholder": "+966",
@@ -64,14 +105,23 @@
     "url_invalid": "Enter a valid URL (https://…).",
     "country_code_invalid": "Country code must start with + and 1–4 digits.",
     "phone_digits_only": "Use digits only.",
-    "phone_required": "Add at least one number."
+    "phone_required": "Add at least one number.",
+    "percentage_range": "Enter a value between 0 and 100.",
+    "vat_max": "Use 50 characters or fewer.",
+    "min_zero": "Value must be zero or greater.",
+    "weight_min": "Enter a weight of at least 0.001 kg.",
+    "dimension_min": "Enter a length of at least 0.01 cm.",
+    "whole_min_one": "Enter a whole number of at least 1.",
+    "max_decimals_2": "Use at most 2 decimal places.",
+    "max_decimals_3": "Use at most 3 decimal places."
   },
   "toasts": {
     "update_success": "Settings saved."
   },
   "errors": {
     "load_failed": "Failed to load settings.",
-    "update_failed": "Failed to save settings."
+    "update_failed": "Failed to save settings.",
+    "validation_failed": "The server rejected one or more values. Check the fields and try again."
   },
   "content": {
     "title": "Content",

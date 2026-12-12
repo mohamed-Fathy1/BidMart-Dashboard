@@ -12,6 +12,7 @@ import {
   Loader2,
   Music2,
   Share2,
+  TriangleAlert,
   Video,
 } from 'lucide-react'
 import {
@@ -57,6 +58,25 @@ const phoneEntrySchema = z.object({
     .regex(DIGITS_REGEX, { message: 'settings:validation.phone_digits_only' }),
 })
 
+/** Mirrors class-validator `IsNumber({ maxDecimalPlaces })` on the PATCH DTO. */
+function hasMaxDecimals(value: number, places: number): boolean {
+  const [, fraction = ''] = String(value).split('.')
+  return fraction.length <= places
+}
+
+function decimalNumber(min: number, places: number, minMessage: string) {
+  return z
+    .number({ message: minMessage })
+    .min(min, { message: minMessage })
+    .refine((v) => hasMaxDecimals(v, places), {
+      message: `settings:validation.max_decimals_${places}`,
+    })
+}
+
+function wholeNumber(min: number, message: string) {
+  return z.number({ message }).int({ message }).min(min, { message })
+}
+
 const urlOrEmpty = z
   .string()
   .trim()
@@ -81,7 +101,35 @@ const schema = z.object({
   email: z
     .string()
     .trim()
-    .email({ message: 'settings:validation.email_invalid' }),
+    .refine((v) => v === '' || z.string().email().safeParse(v).success, {
+      message: 'settings:validation.email_invalid',
+    }),
+  tax_percentage: z
+    .number({ message: 'settings:validation.percentage_range' })
+    .min(0, { message: 'settings:validation.percentage_range' })
+    .max(100, { message: 'settings:validation.percentage_range' }),
+  vat_registration_number: z
+    .string()
+    .trim()
+    .max(50, { message: 'settings:validation.vat_max' }),
+  flat_shipping_cost: z
+    .number({ message: 'settings:validation.min_zero' })
+    .min(0, { message: 'settings:validation.min_zero' }),
+  standard_weight_band_kg: decimalNumber(0.001, 3, 'settings:validation.weight_min'),
+  max_shipment_weight_kg: decimalNumber(0.001, 3, 'settings:validation.weight_min'),
+  max_product_weight_kg: decimalNumber(0.001, 3, 'settings:validation.weight_min'),
+  max_product_dimension_cm: decimalNumber(0.01, 2, 'settings:validation.dimension_min'),
+  handling_deadline_hours: wholeNumber(1, 'settings:validation.whole_min_one'),
+  offer_payment_window_hours: wholeNumber(1, 'settings:validation.whole_min_one'),
+  order_payment_window_minutes: z
+    .number({ message: 'settings:validation.min_positive' })
+    .min(1, { message: 'settings:validation.min_positive' }),
+  auction_payment_window_minutes: z
+    .number({ message: 'settings:validation.min_positive' })
+    .min(1, { message: 'settings:validation.min_positive' }),
+  giveaway_claim_deadline_hours: z
+    .number({ message: 'settings:validation.min_positive' })
+    .min(1, { message: 'settings:validation.min_positive' }),
   phone_numbers: z.array(phoneEntrySchema).min(1, { message: 'settings:validation.phone_required' }),
   whatsapp_numbers: z.array(phoneEntrySchema).min(1, { message: 'settings:validation.phone_required' }),
   social_media: z.object({
@@ -95,6 +143,25 @@ const schema = z.object({
 })
 
 type SettingsForm = z.infer<typeof schema>
+
+/** Numeric fields whose dirty value is sent as-is. */
+const NUMERIC_FIELDS = [
+  'dollar_to_riyal_rate',
+  'order_commission_percentage',
+  'referral_amount_sar',
+  'min_liquidation_amount_sar',
+  'tax_percentage',
+  'flat_shipping_cost',
+  'standard_weight_band_kg',
+  'max_shipment_weight_kg',
+  'max_product_weight_kg',
+  'max_product_dimension_cm',
+  'handling_deadline_hours',
+  'offer_payment_window_hours',
+  'order_payment_window_minutes',
+  'auction_payment_window_minutes',
+  'giveaway_claim_deadline_hours',
+] as const satisfies ReadonlyArray<keyof SettingsForm & keyof SystemSettings>
 
 const NUMBER_REGISTER = { valueAsNumber: true }
 
@@ -122,16 +189,28 @@ function toDefaults(settings: SystemSettings): SettingsForm {
     order_commission_percentage: settings.order_commission_percentage,
     referral_amount_sar: settings.referral_amount_sar,
     min_liquidation_amount_sar: settings.min_liquidation_amount_sar,
-    email: settings.email,
+    email: settings.email ?? '',
+    tax_percentage: settings.tax_percentage,
+    vat_registration_number: settings.vat_registration_number ?? '',
+    flat_shipping_cost: settings.flat_shipping_cost,
+    standard_weight_band_kg: settings.standard_weight_band_kg,
+    max_shipment_weight_kg: settings.max_shipment_weight_kg,
+    max_product_weight_kg: settings.max_product_weight_kg,
+    max_product_dimension_cm: settings.max_product_dimension_cm,
+    handling_deadline_hours: settings.handling_deadline_hours,
+    offer_payment_window_hours: settings.offer_payment_window_hours,
+    order_payment_window_minutes: settings.order_payment_window_minutes,
+    auction_payment_window_minutes: settings.auction_payment_window_minutes,
+    giveaway_claim_deadline_hours: settings.giveaway_claim_deadline_hours,
     phone_numbers: settings.phone_numbers.map((p) => ({ ...p })),
     whatsapp_numbers: settings.whatsapp_numbers.map((p) => ({ ...p })),
     social_media: {
-      twitter: settings.social_media.twitter ?? '',
-      tiktok: settings.social_media.tiktok ?? '',
-      snapchat: settings.social_media.snapchat ?? '',
-      youtube: settings.social_media.youtube ?? '',
-      instagram: settings.social_media.instagram ?? '',
-      facebook: settings.social_media.facebook ?? '',
+      twitter: settings.social_media?.twitter ?? '',
+      tiktok: settings.social_media?.tiktok ?? '',
+      snapchat: settings.social_media?.snapchat ?? '',
+      youtube: settings.social_media?.youtube ?? '',
+      instagram: settings.social_media?.instagram ?? '',
+      facebook: settings.social_media?.facebook ?? '',
     },
   }
 }
@@ -141,13 +220,13 @@ function buildPatch(
   dirty: Record<string, unknown>,
 ): UpdateSystemSettingsPatch {
   const patch: UpdateSystemSettingsPatch = {}
-  if (dirty.dollar_to_riyal_rate) patch.dollar_to_riyal_rate = values.dollar_to_riyal_rate
-  if (dirty.order_commission_percentage)
-    patch.order_commission_percentage = values.order_commission_percentage
-  if (dirty.referral_amount_sar) patch.referral_amount_sar = values.referral_amount_sar
-  if (dirty.min_liquidation_amount_sar)
-    patch.min_liquidation_amount_sar = values.min_liquidation_amount_sar
-  if (dirty.email) patch.email = values.email.trim()
+  for (const key of NUMERIC_FIELDS) {
+    if (dirty[key]) patch[key] = values[key]
+  }
+  // Both columns are nullable; an emptied field clears the stored value.
+  if (dirty.email) patch.email = values.email.trim() || null
+  if (dirty.vat_registration_number)
+    patch.vat_registration_number = values.vat_registration_number.trim() || null
   if (dirty.phone_numbers) patch.phone_numbers = values.phone_numbers
   if (dirty.whatsapp_numbers) patch.whatsapp_numbers = values.whatsapp_numbers
   if (dirty.social_media) {
@@ -226,6 +305,18 @@ export function SystemSettingsPage() {
       referral_amount_sar: 1,
       min_liquidation_amount_sar: 1,
       email: '',
+      tax_percentage: 0,
+      vat_registration_number: '',
+      flat_shipping_cost: 0,
+      standard_weight_band_kg: 1,
+      max_shipment_weight_kg: 1,
+      max_product_weight_kg: 1,
+      max_product_dimension_cm: 1,
+      handling_deadline_hours: 1,
+      offer_payment_window_hours: 1,
+      order_payment_window_minutes: 1,
+      auction_payment_window_minutes: 1,
+      giveaway_claim_deadline_hours: 1,
       phone_numbers: [],
       whatsapp_numbers: [],
       social_media: {
@@ -245,6 +336,12 @@ export function SystemSettingsPage() {
 
   const phoneNumbers = watch('phone_numbers')
   const whatsappNumbers = watch('whatsapp_numbers')
+  const shipmentWeight = watch('max_shipment_weight_kg')
+  const weightBand = watch('standard_weight_band_kg')
+  const shipmentExceedsBand =
+    Number.isFinite(shipmentWeight) &&
+    Number.isFinite(weightBand) &&
+    shipmentWeight > weightBand
 
   if (isLoading) {
     return <SystemSettingsSkeleton />
@@ -341,6 +438,184 @@ export function SystemSettingsPage() {
               step="1"
               disabled={fieldsDisabled}
               {...register('min_liquidation_amount_sar', NUMBER_REGISTER)}
+            />
+            <NumberField
+              id="tax_percentage"
+              label={t('settings:system.fields.tax_percentage')}
+              hint={t('settings:system.fields.tax_percentage_hint')}
+              error={errors.tax_percentage?.message}
+              suffix="%"
+              step="0.01"
+              disabled={fieldsDisabled}
+              {...register('tax_percentage', NUMBER_REGISTER)}
+            />
+            <div className="space-y-1.5">
+              <Label htmlFor="vat_registration_number">
+                {t('settings:system.fields.vat_registration_number')}
+              </Label>
+              <Input
+                id="vat_registration_number"
+                maxLength={50}
+                aria-invalid={!!errors.vat_registration_number || undefined}
+                className="font-mono tabular-nums"
+                disabled={fieldsDisabled}
+                {...register('vat_registration_number')}
+              />
+              {errors.vat_registration_number?.message ? (
+                <p className="text-xs text-destructive">
+                  {t(errors.vat_registration_number.message)}
+                </p>
+              ) : (
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {t('settings:system.fields.vat_registration_number_hint')}
+                </p>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">
+            {t('settings:system.sections.shipping.title')}
+          </CardTitle>
+          <CardDescription>
+            {t('settings:system.sections.shipping.description')}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <NumberField
+              id="flat_shipping_cost"
+              label={t('settings:system.fields.flat_shipping_cost')}
+              hint={t('settings:system.fields.flat_shipping_cost_hint')}
+              error={errors.flat_shipping_cost?.message}
+              suffix="SAR"
+              step="0.01"
+              disabled={fieldsDisabled}
+              {...register('flat_shipping_cost', NUMBER_REGISTER)}
+            />
+            <NumberField
+              id="standard_weight_band_kg"
+              label={t('settings:system.fields.standard_weight_band_kg')}
+              hint={t('settings:system.fields.standard_weight_band_kg_hint')}
+              error={errors.standard_weight_band_kg?.message}
+              suffix={t('settings:system.units.kg')}
+              step="0.001"
+              disabled={fieldsDisabled}
+              {...register('standard_weight_band_kg', NUMBER_REGISTER)}
+            />
+            <NumberField
+              id="max_shipment_weight_kg"
+              label={t('settings:system.fields.max_shipment_weight_kg')}
+              hint={t('settings:system.fields.max_shipment_weight_kg_hint')}
+              error={errors.max_shipment_weight_kg?.message}
+              suffix={t('settings:system.units.kg')}
+              step="0.001"
+              disabled={fieldsDisabled}
+              {...register('max_shipment_weight_kg', NUMBER_REGISTER)}
+            />
+            <NumberField
+              id="handling_deadline_hours"
+              label={t('settings:system.fields.handling_deadline_hours')}
+              hint={t('settings:system.fields.handling_deadline_hours_hint')}
+              error={errors.handling_deadline_hours?.message}
+              suffix={t('settings:system.units.hours')}
+              step="1"
+              inputMode="numeric"
+              disabled={fieldsDisabled}
+              {...register('handling_deadline_hours', NUMBER_REGISTER)}
+            />
+            <NumberField
+              id="max_product_weight_kg"
+              label={t('settings:system.fields.max_product_weight_kg')}
+              hint={t('settings:system.fields.max_product_weight_kg_hint')}
+              error={errors.max_product_weight_kg?.message}
+              suffix={t('settings:system.units.kg')}
+              step="0.001"
+              disabled={fieldsDisabled}
+              {...register('max_product_weight_kg', NUMBER_REGISTER)}
+            />
+            <NumberField
+              id="max_product_dimension_cm"
+              label={t('settings:system.fields.max_product_dimension_cm')}
+              hint={t('settings:system.fields.max_product_dimension_cm_hint')}
+              error={errors.max_product_dimension_cm?.message}
+              suffix={t('settings:system.units.cm')}
+              step="0.01"
+              disabled={fieldsDisabled}
+              {...register('max_product_dimension_cm', NUMBER_REGISTER)}
+            />
+          </div>
+          {shipmentExceedsBand && (
+            <div
+              role="status"
+              className="flex items-start gap-2.5 rounded-lg border border-amber-200/70 bg-amber-50 px-3 py-2.5 text-sm text-amber-800"
+            >
+              <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <p className="leading-relaxed">
+                {t('settings:system.warnings.shipment_exceeds_band', {
+                  shipment: format.number(shipmentWeight),
+                  band: format.number(weightBand),
+                })}
+              </p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">
+            {t('settings:system.sections.payment_windows.title')}
+          </CardTitle>
+          <CardDescription>
+            {t('settings:system.sections.payment_windows.description')}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <NumberField
+              id="order_payment_window_minutes"
+              label={t('settings:system.fields.order_payment_window_minutes')}
+              hint={t('settings:system.fields.order_payment_window_minutes_hint')}
+              error={errors.order_payment_window_minutes?.message}
+              suffix={t('settings:system.units.minutes')}
+              step="1"
+              disabled={fieldsDisabled}
+              {...register('order_payment_window_minutes', NUMBER_REGISTER)}
+            />
+            <NumberField
+              id="auction_payment_window_minutes"
+              label={t('settings:system.fields.auction_payment_window_minutes')}
+              hint={t('settings:system.fields.auction_payment_window_minutes_hint')}
+              error={errors.auction_payment_window_minutes?.message}
+              suffix={t('settings:system.units.minutes')}
+              step="1"
+              disabled={fieldsDisabled}
+              {...register('auction_payment_window_minutes', NUMBER_REGISTER)}
+            />
+            <NumberField
+              id="offer_payment_window_hours"
+              label={t('settings:system.fields.offer_payment_window_hours')}
+              hint={t('settings:system.fields.offer_payment_window_hours_hint')}
+              error={errors.offer_payment_window_hours?.message}
+              suffix={t('settings:system.units.hours')}
+              step="1"
+              inputMode="numeric"
+              disabled={fieldsDisabled}
+              {...register('offer_payment_window_hours', NUMBER_REGISTER)}
+            />
+            <NumberField
+              id="giveaway_claim_deadline_hours"
+              label={t('settings:system.fields.giveaway_claim_deadline_hours')}
+              hint={t('settings:system.fields.giveaway_claim_deadline_hours_hint')}
+              error={errors.giveaway_claim_deadline_hours?.message}
+              suffix={t('settings:system.units.hours')}
+              step="1"
+              disabled={fieldsDisabled}
+              {...register('giveaway_claim_deadline_hours', NUMBER_REGISTER)}
             />
           </div>
         </CardContent>
