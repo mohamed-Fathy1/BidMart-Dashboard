@@ -400,7 +400,7 @@ export function SystemSettingsPage() {
               label={t('settings:system.fields.dollar_to_riyal_rate')}
               hint={t('settings:system.fields.dollar_to_riyal_rate_hint')}
               error={errors.dollar_to_riyal_rate?.message}
-              suffix="SAR"
+              suffix={t('settings:system.units.sar')}
               step="0.01"
               disabled={fieldsDisabled}
               {...register('dollar_to_riyal_rate', NUMBER_REGISTER)}
@@ -422,7 +422,7 @@ export function SystemSettingsPage() {
                 example: format.currency(1),
               })}
               error={errors.referral_amount_sar?.message}
-              suffix="SAR"
+              suffix={t('settings:system.units.sar')}
               step="1"
               disabled={fieldsDisabled}
               {...register('referral_amount_sar', NUMBER_REGISTER)}
@@ -434,7 +434,7 @@ export function SystemSettingsPage() {
                 example: format.currency(1),
               })}
               error={errors.min_liquidation_amount_sar?.message}
-              suffix="SAR"
+              suffix={t('settings:system.units.sar')}
               step="1"
               disabled={fieldsDisabled}
               {...register('min_liquidation_amount_sar', NUMBER_REGISTER)}
@@ -491,7 +491,7 @@ export function SystemSettingsPage() {
               label={t('settings:system.fields.flat_shipping_cost')}
               hint={t('settings:system.fields.flat_shipping_cost_hint')}
               error={errors.flat_shipping_cost?.message}
-              suffix="SAR"
+              suffix={t('settings:system.units.sar')}
               step="0.01"
               disabled={fieldsDisabled}
               {...register('flat_shipping_cost', NUMBER_REGISTER)}

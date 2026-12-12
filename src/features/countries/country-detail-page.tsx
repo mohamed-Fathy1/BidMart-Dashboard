@@ -117,7 +117,11 @@ function shippingWarnings(
   return warnings
 }
 
-function CountrySummary({ country }: { country: Country }) {
+interface CountrySummaryProps {
+  country: Country
+}
+
+function CountrySummary({ country }: CountrySummaryProps) {
   const { t } = useTranslation()
   return (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -146,7 +150,11 @@ function CountrySummary({ country }: { country: Country }) {
   )
 }
 
-function RegionCount({ rows }: { rows: CountryRegion[] | undefined }) {
+interface RegionCountProps {
+  rows: CountryRegion[] | undefined
+}
+
+function RegionCount({ rows }: RegionCountProps) {
   if (!rows) return null
   return (
     <span className="font-mono text-xs tabular-nums text-muted-foreground">
