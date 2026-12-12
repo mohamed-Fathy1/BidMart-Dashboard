@@ -1,0 +1,306 @@
+{
+  "status": {
+    "OPEN": "Open",
+    "CREATION_FAILED": "Creation Failed",
+    "READY_TO_SHIP": "Ready to Ship",
+    "SHIPPED": "Shipped",
+    "OUT_FOR_DELIVERY": "Out for Delivery",
+    "HELD_AT_CUSTOMS": "Held at Customs",
+    "DELIVERED": "Delivered",
+    "DELIVERY_FAILED": "Delivery Failed",
+    "RETURNED_TO_SELLER": "Returned to Seller",
+    "CANCELLED": "Cancelled"
+  },
+  "case_status": {
+    "OPEN": "Open",
+    "RESOLVED": "Resolved"
+  },
+  "case_kind": {
+    "DAMAGED": "Damaged",
+    "LOST": "Lost",
+    "NOT_RECEIVED": "Not received"
+  },
+  "units": {
+    "kg": "{{value}} kg"
+  },
+  "labels": {
+    "needs_attention": "Needs attention",
+    "no_tracking": "No tracking number"
+  },
+  "meta": {
+    "total_shipments_one": "{{total}} shipment",
+    "total_shipments_other": "{{total}} shipments"
+  },
+  "shipments": {
+    "page_title": "Shipments",
+    "page_description": "Aramex parcels for paid orders. Newest first.",
+    "empty": {
+      "no_data_title": "No shipments",
+      "no_data_hint": "Parcels appear here once an order is paid.",
+      "no_results_title": "No shipments match these filters",
+      "no_results_hint": "Clear the search or filters."
+    }
+  },
+  "filters": {
+    "search_placeholder": "Order reference or tracking number",
+    "status": "Status",
+    "from": "Created from",
+    "to": "Created to",
+    "range_invalid": "The start date is after the end date.",
+    "country": "Destination country",
+    "country_placeholder": "Country (SA)"
+  },
+  "columns": {
+    "tracking": "Tracking No.",
+    "orders": "Orders",
+    "recipient": "Recipient",
+    "status": "Status",
+    "weight": "Weight",
+    "created_at": "Created"
+  },
+  "detail": {
+    "title": "Shipment",
+    "title_with_tracking": "Shipment {{tracking}}",
+    "needs_attention_title": "Needs attention",
+    "needs_attention_body": "Creation failed, the parcel was returned, pickup booking failed, or there has been no tracking update for 24 hours.",
+    "mismatch_title": "Tracking and status disagree",
+    "mismatch_body": "The latest event {{code}} maps to {{mapped}}, but the shipment is {{current}}. A failed tracking update is not retried. Report this to the backend team.",
+    "errors": "Errors",
+    "pickup_error_hint": "The pickup cannot be re-booked from the dashboard. Contact Aramex or the seller.",
+    "summary": "Shipment",
+    "money": "Shipping amounts",
+    "orders_one": "{{count}} order",
+    "orders_other": "{{count}} orders",
+    "timeline": "Tracking events",
+    "timeline_empty": "No tracking events yet."
+  },
+  "fields": {
+    "tracking": "Tracking number",
+    "weight": "Declared weight",
+    "product_group": "Product group",
+    "pieces": "Pieces",
+    "pickup_date": "Pickup date",
+    "handling_deadline": "Handling deadline",
+    "ready_at": "Ready to ship at",
+    "shipped_at": "Shipped at",
+    "delivered_at": "Delivered at",
+    "aramex_cost": "Aramex cost",
+    "shipping_fees": "Shipping fees charged",
+    "retained_shipping": "Retained shipping amount",
+    "last_error": "Last Aramex error",
+    "pickup_error": "Pickup error"
+  },
+  "actions": {
+    "label": "Label",
+    "refresh": "Refresh tracking",
+    "refresh_updated": "Tracking updated.",
+    "refresh_no_updates": "No new tracking updates.",
+    "retry": "Retry creation",
+    "retry_success": "Shipment created at Aramex.",
+    "retry_load": "Retry",
+    "simulate": "Simulate tracking",
+    "simulate_success": "Tracking code applied.",
+    "weight": "Weight discrepancy",
+    "weight_charged": "Weight charge sent",
+    "edit_values": "Edit values",
+    "close": "Close"
+  },
+  "retry": {
+    "title": "Retry shipment creation",
+    "description": "This creates a real shipment at Aramex using the saved pickup date, which is not checked again. If the last attempt timed out, Aramex may already have created the shipment and a retry makes a duplicate. Check the integration log and the Aramex account first.",
+    "confirm": "Retry creation"
+  },
+  "simulate": {
+    "title": "Simulate tracking",
+    "description": "Test servers only. The code moves real orders and money in this environment.",
+    "code": "Aramex update code",
+    "placeholder": "SH005",
+    "hint": "Mapped like a real update. SH014 picked up, SH003 out for delivery, SH005 delivered, SH008 failed, SH069 returned.",
+    "submit": "Apply code"
+  },
+  "weight": {
+    "title": "Charge seller for extra weight",
+    "description": "Declared weight {{weight}}. The seller is charged now from their spendable balance and the rest from later releases.",
+    "charged_weight": "Weight charged by Aramex (kg)",
+    "amount": "Extra amount",
+    "note": "Note",
+    "review": "Review charge",
+    "confirm_submit": "Charge seller",
+    "not_idempotent": "Each submission creates another charge. Charges cannot be listed or reversed.",
+    "result_title": "Seller charged",
+    "result_description": "This charge cannot be reversed. The action stays locked for this shipment until you reload.",
+    "charged_amount": "Charged",
+    "collected_amount": "Collected now",
+    "remainder_hint": "{{amount}} will be taken from the seller's later releases."
+  },
+  "log": {
+    "title_one": "Integration log ({{count}} entry)",
+    "title_other": "Integration log ({{count}} entries)",
+    "personal_data": "Contains buyer and seller personal data.",
+    "empty": "No log entries.",
+    "success": "Succeeded",
+    "failed": "Failed",
+    "request": "Request",
+    "response": "Response"
+  },
+  "mappings": {
+    "page_title": "Status Mappings",
+    "page_description": "Aramex update codes and the shipment status each one sets.",
+    "create": "Add mapping",
+    "edit": "Edit mapping",
+    "create_title": "Add status mapping",
+    "edit_title": "Edit status mapping",
+    "dialog_description": "Saving replaces any mapping with the same code.",
+    "code": "Update code",
+    "status": "Shipment status",
+    "status_placeholder": "Select a status",
+    "description": "Description",
+    "current_unsafe": "Current status, not offered:",
+    "branch_warning": "Do not map branch arrival or awaiting collection codes to Delivery Failed.",
+    "note_no_reprocess": "Changes apply to new tracking updates only. Updates already received are not processed again.",
+    "note_branch": "Do not map branch arrival codes to Delivery Failed. A Ready for Collection status is planned, and the Aramex codes for it are not confirmed yet.",
+    "note_unverified": "The seeded codes are not confirmed with Aramex. Mappings cannot be deleted.",
+    "save_success": "Mapping saved.",
+    "empty": {
+      "no_data_title": "No mappings",
+      "no_data_hint": "Add a code to map Aramex updates to a shipment status.",
+      "no_results_title": "No mappings",
+      "no_results_hint": "Add a code to map Aramex updates to a shipment status."
+    }
+  },
+  "cases": {
+    "page_title": "Shipping Cases",
+    "page_description": "Damaged, lost and not received reports from buyers.",
+    "filter_status": "Status",
+    "meta_total_one": "{{total}} case",
+    "meta_total_other": "{{total}} cases",
+    "columns": {
+      "order": "Order",
+      "kind": "Type",
+      "status": "Status",
+      "order_total": "Order total",
+      "refunds": "Paid out",
+      "created_at": "Reported"
+    },
+    "fields": {
+      "order": "Order",
+      "tracking": "Tracking number",
+      "order_total": "Order total",
+      "kind": "Type",
+      "description": "Buyer description",
+      "photos_one": "{{count}} photo",
+      "photos_other": "{{count}} photos",
+      "refund_buyer": "Credit to buyer",
+      "refund_seller": "Credit to seller",
+      "resolved_at": "Resolved at",
+      "decision_note": "Decision note",
+      "note": "Decision note"
+    },
+    "no_photos": "No photos.",
+    "photo_alt": "Case photo {{index}}",
+    "resolve_title": "Resolve case",
+    "funding_hint": "Credits are paid by the platform to wallets. The total cannot exceed the order total of {{total}}. Enter 0 for both to close without money.",
+    "sibling_warning_one": "Another case on this order is in this list. Check it before paying again.",
+    "sibling_warning_other": "{{count}} other cases on this order are in this list. Check them before paying again.",
+    "resolve_review": "Review decision",
+    "confirm_title": "Resolve case for {{ref}}",
+    "confirm_description": "Credit {{buyer}} to the buyer and {{seller}} to the seller. This cannot be undone.",
+    "confirm_no_money": "Close the case without paying anyone. This cannot be undone.",
+    "confirm_submit": "Resolve case",
+    "resolve_success": "Case resolved.",
+    "empty": {
+      "no_data_title": "No shipping cases",
+      "no_data_hint": "Buyer reports of damaged or lost parcels appear here.",
+      "no_results_title": "No cases match this filter",
+      "no_results_hint": "Clear the status filter."
+    }
+  },
+  "aramex": {
+    "page_title": "Aramex Account",
+    "page_description": "Credentials and environment used for every Aramex call.",
+    "status_title": "Current account",
+    "configured": "Configured",
+    "configured_yes": "Yes",
+    "configured_no": "No",
+    "source": "Source",
+    "sources": {
+      "database": "Saved from the dashboard",
+      "environment": "Server environment",
+      "simulator": "Simulator",
+      "none": "None"
+    },
+    "environment": "Environment",
+    "environments": {
+      "TEST": "Test",
+      "LIVE": "Live"
+    },
+    "environment_hint": "One set of credentials serves both environments. Switching only changes the Aramex host, so enter the matching credentials when you switch.",
+    "account_number": "Account number",
+    "account_entity": "Account entity",
+    "unreadable_title": "Stored credentials cannot be read",
+    "unreadable_body": "The server key changed after the credentials were saved. Every Aramex call fails until you save the credentials again below.",
+    "load_failed_title": "Account status unavailable",
+    "load_failed_body": "The status could not be loaded. You can still save below.",
+    "form_title": "Update account",
+    "credentials": "Credentials",
+    "credentials_hint": "Leave all fields empty to switch the environment only. To change credentials, fill in all six. Saved values are never shown again.",
+    "fields": {
+      "username": "User name",
+      "password": "Password",
+      "accountNumber": "Account number",
+      "accountPin": "Account PIN",
+      "accountEntity": "Account entity",
+      "accountCountryCode": "Account country code"
+    },
+    "not_verified_note": "Saved values are not verified with Aramex. Other servers apply the change within about 60 seconds.",
+    "save": "Save",
+    "save_success": "Aramex account saved."
+  },
+  "validation": {
+    "required": "Required.",
+    "decimals_2": "Enter a number with up to 2 decimals.",
+    "decimals_3": "Enter a number with up to 3 decimals.",
+    "weight_min": "Must be at least 0.001 kg.",
+    "amount_min": "Must be at least 0.01.",
+    "exceeds_order_total": "Buyer and seller credits together exceed the order total of {{total}}.",
+    "max_10": "Up to 10 characters.",
+    "max_20": "Up to 20 characters.",
+    "max_50": "Up to 50 characters.",
+    "max_200": "Up to 200 characters.",
+    "max_500": "Up to 500 characters.",
+    "max_2000": "Up to 2000 characters.",
+    "status_required": "Select a status.",
+    "environment_required": "Select an environment.",
+    "credentials_all_required": "Fill in all six credentials, or leave them all empty.",
+    "country_code": "Enter a 2-letter country code."
+  },
+  "errors": {
+    "not_configured": "Shipping is not configured. Check the Aramex account.",
+    "open_aramex_account": "Aramex account",
+    "list_failed": "Shipments could not be loaded.",
+    "detail_failed": "This shipment could not be loaded.",
+    "cases_failed": "Shipping cases could not be loaded.",
+    "mappings_failed": "Status mappings could not be loaded.",
+    "shipment_not_found": "Shipment not found.",
+    "shipment_not_open": "This shipment was already sent to Aramex and cannot be retried.",
+    "shipment_not_ready": "Every order in this shipment must be confirmed first.",
+    "customs_description_required": "Every product in this shipment needs an English customs description.",
+    "shipment_creation_failed": "Aramex did not create the shipment. See the last error on this page.",
+    "rate_unavailable": "Aramex did not return a shipping rate. Try again later.",
+    "label_unavailable": "The label is not available yet.",
+    "label_failed": "The label could not be opened.",
+    "simulator_disabled": "The tracking simulator is not enabled on this server.",
+    "case_not_found": "Shipping case not found.",
+    "case_already_resolved": "This case was already resolved. The list has been reloaded.",
+    "order_not_found": "Order not found.",
+    "wallet_not_found": "Wallet not found.",
+    "validation_failed": "Some values were rejected. Check the form and try again.",
+    "retry_failed": "Retry failed.",
+    "refresh_failed": "Tracking could not be refreshed.",
+    "simulate_failed": "The tracking code could not be applied.",
+    "weight_failed": "The weight charge failed.",
+    "mapping_failed": "The mapping could not be saved.",
+    "resolve_failed": "The case could not be resolved.",
+    "aramex_save_failed": "The Aramex account could not be saved."
+  }
+}

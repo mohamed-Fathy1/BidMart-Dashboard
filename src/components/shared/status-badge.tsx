@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
+import type { ShipmentStatus, ShippingCaseStatus } from '@/types/api'
 
 type AccountStatus = 'active' | 'suspended' | 'banned' | 'pending_verification' | 'deleted'
 type SellerStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED'
@@ -155,6 +156,18 @@ interface OrderStatusBadgeProps {
   className?: string
 }
 
+interface ShipmentBadgeProps {
+  type: 'shipment'
+  status: ShipmentStatus
+  className?: string
+}
+
+interface ShippingCaseBadgeProps {
+  type: 'shippingCase'
+  status: ShippingCaseStatus
+  className?: string
+}
+
 type StatusBadgeProps =
   | AccountBadgeProps
   | SellerBadgeProps
@@ -173,6 +186,8 @@ type StatusBadgeProps =
   | FinancialBucketBadgeProps
   | ShowBadgeProps
   | OrderStatusBadgeProps
+  | ShipmentBadgeProps
+  | ShippingCaseBadgeProps
 
 interface StatusStyle {
   badge: string
@@ -309,6 +324,25 @@ const orderStatusStyles: Record<OrderStatusValue, StatusStyle> = {
   PAYOUT_COMPLETE:      positive,
 }
 
+// Emerald is reserved for DELIVERED; every in-transit state stays blue.
+const shipmentStyles: Record<ShipmentStatus, StatusStyle> = {
+  OPEN:               neutral,
+  CREATION_FAILED:    danger,
+  READY_TO_SHIP:      info,
+  SHIPPED:            info,
+  OUT_FOR_DELIVERY:   info,
+  HELD_AT_CUSTOMS:    warning,
+  DELIVERED:          positive,
+  DELIVERY_FAILED:    danger,
+  RETURNED_TO_SELLER: warning,
+  CANCELLED:          neutral,
+}
+
+const shippingCaseStyles: Record<ShippingCaseStatus, StatusStyle> = {
+  OPEN:     warning,
+  RESOLVED: neutral,
+}
+
 const fallbackStyle: StatusStyle = neutral
 
 function getStyle(status: string, type: StatusBadgeProps['type']): StatusStyle {
@@ -345,6 +379,10 @@ function getStyle(status: string, type: StatusBadgeProps['type']): StatusStyle {
       return showStyles[status as ShowStatusValue] ?? fallbackStyle
     case 'orderStatus':
       return orderStatusStyles[status as OrderStatusValue] ?? fallbackStyle
+    case 'shipment':
+      return shipmentStyles[status as ShipmentStatus] ?? fallbackStyle
+    case 'shippingCase':
+      return shippingCaseStyles[status as ShippingCaseStatus] ?? fallbackStyle
     case 'account':
     default:
       return accountStyles[status as AccountStatus] ?? fallbackStyle
@@ -389,6 +427,12 @@ function getI18nKey(status: string, type: StatusBadgeProps['type']): string {
   }
   if (type === 'orderStatus') {
     return `reports:order_status.${status}`
+  }
+  if (type === 'shipment') {
+    return `shipping:status.${status}`
+  }
+  if (type === 'shippingCase') {
+    return `shipping:case_status.${status}`
   }
   return `components:status.${status}`
 }
