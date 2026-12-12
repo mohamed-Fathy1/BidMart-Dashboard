@@ -18,7 +18,11 @@
       "NEW_COMPLAINT": "New complaint",
       "COMPLAINT_MESSAGE": "Complaint reply",
       "ACCOUNT_DELETION_REQUESTED": "Account deletion",
-      "GENERAL": "General"
+      "GENERAL": "General",
+      "SHIPMENT_CREATION_FAILED": "Shipment creation failed",
+      "SHIPMENT_HANDLING_OVERDUE": "Shipment handling overdue",
+      "SHIPMENT_RETURNED": "Shipment returned",
+      "SHIPPING_CASE_OPENED": "Shipping case opened"
     }
   },
   "groups": {

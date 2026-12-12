@@ -28,7 +28,7 @@ export function DetailField({ label, value, mono = false, span, className }: Det
       <dd
         className={cn(
           'min-w-0 break-words text-sm text-foreground',
-          mono && 'font-mono tabular-nums',
+          mono && !isEmpty && 'font-mono tabular-nums',
           isEmpty && 'text-muted-foreground',
         )}
       >

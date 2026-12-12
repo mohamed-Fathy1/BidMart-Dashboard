@@ -110,7 +110,7 @@ function NotificationRow({ item, variant, onMarkRead, isMarking }: RowProps) {
   const navigate = useNavigate()
   const Icon = iconFor(item.type)
   const tint = tintFor(item.type)
-  const link = resolveDeepLink(item.action_type, item.action_id)
+  const link = resolveDeepLink(item)
   const lang = i18n.language === 'ar' ? 'ar' : 'en'
   const title = lang === 'ar' ? item.title_ar : item.title_en
   const body = lang === 'ar' ? item.body_ar : item.body_en
@@ -120,7 +120,7 @@ function NotificationRow({ item, variant, onMarkRead, isMarking }: RowProps) {
   const handleOpen = () => {
     if (!link) return
     if (!item.is_read && onMarkRead) onMarkRead(item.id)
-    navigate({ to: link.to, params: link.params } as never)
+    navigate({ to: link.to, params: link.params, search: link.search } as never)
   }
 
   return (

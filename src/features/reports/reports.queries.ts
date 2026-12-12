@@ -1,6 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { createResourceKeys, type ResourceKeys } from '@/lib/query-keys'
+import { useResourceMutation } from '@/lib/use-resource-mutation'
 import {
+  enforceRejectedRefund,
   getOrderDrilldown,
   listFinancialReport,
   listLivestreamsReport,
@@ -71,5 +73,20 @@ export function useOrderDrilldownQuery(orderId: string | undefined) {
     enabled: !!orderId,
     staleTime: 0,
     gcTime: 0,
+  })
+}
+
+export function useEnforceRefundMutation(onSuccess?: () => void) {
+  return useResourceMutation({
+    mutationFn: enforceRejectedRefund,
+    invalidate: [orderDrilldownKeys.all, financialReportKeys.all, ordersReportKeys.all],
+    successKey: 'reports:enforce_refund.success',
+    errorKey: 'reports:enforce_refund.failed',
+    errorKeyByCode: {
+      REFUND_NOT_ENFORCEABLE: 'reports:enforce_refund.not_enforceable',
+      ORDER_NOT_FOUND: 'reports:enforce_refund.order_not_found',
+      WALLET_NOT_FOUND: 'reports:enforce_refund.wallet_not_found',
+    },
+    onSuccess,
   })
 }

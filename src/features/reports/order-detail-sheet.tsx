@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import {
@@ -24,6 +24,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { Can } from '@/components/permissions/can'
 import { DetailField } from '@/components/shared/detail-field'
+import { ReasonDialog } from '@/components/shared/reason-dialog'
 import { EmptyState } from '@/components/shared/empty-state'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Timeline, type TimelineItem, type TimelineTone } from '@/components/shared/timeline'
@@ -31,7 +32,10 @@ import type { ApiRejection } from '@/lib/axios'
 import { format } from '@/lib/format'
 import { i18n } from '@/lib/i18n'
 import { PERMISSIONS } from '@/lib/permissions'
-import { useOrderDrilldownQuery } from '@/features/reports/reports.queries'
+import {
+  useEnforceRefundMutation,
+  useOrderDrilldownQuery,
+} from '@/features/reports/reports.queries'
 import type { OrderDrilldown, OrderHistoryStep } from '@/types/api'
 
 interface OrderDetailSheetProps {
@@ -178,6 +182,11 @@ interface OrderDetailSheetBodyProps {
 function OrderDetailSheetBody({ data }: OrderDetailSheetBodyProps) {
   const { t } = useTranslation()
   const money = (value: number) => format.currency(value, { currency: data.money.currencyCode })
+  const [enforceOpen, setEnforceOpen] = useState(false)
+  const enforce = useEnforceRefundMutation(() => setEnforceOpen(false))
+  const canEnforce =
+    data.refund?.status === 'REJECTED' &&
+    (data.status === 'DELIVERED' || data.status === 'PAYOUT_COMPLETE')
 
   const historyItems: TimelineItem[] = data.statusHistory.map((entry, index) => {
     // A step the client does not know yet still renders, as a neutral event.
@@ -271,6 +280,31 @@ function OrderDetailSheetBody({ data }: OrderDetailSheetBodyProps) {
               }
             />
           </dl>
+          {canEnforce && (
+            <Can permission={PERMISSIONS.orders.update}>
+              <div className="mt-4 flex flex-col items-start gap-2 rounded-lg border border-border p-4">
+                <p className="text-sm text-muted-foreground">
+                  {t('reports:enforce_refund.hint')}
+                </p>
+                <Button variant="destructive" size="sm" onClick={() => setEnforceOpen(true)}>
+                  {t('reports:enforce_refund.action')}
+                </Button>
+              </div>
+              <ReasonDialog
+                open={enforceOpen}
+                onOpenChange={setEnforceOpen}
+                title={t('reports:enforce_refund.title', { number: data.orderNumber })}
+                description={t('reports:enforce_refund.description', {
+                  amount: money(data.money.total),
+                })}
+                reasonLabel={t('reports:enforce_refund.note_label')}
+                confirmLabel={t('reports:enforce_refund.confirm')}
+                maxLength={2000}
+                isLoading={enforce.isPending}
+                onConfirm={(note) => enforce.mutate({ orderId: data.orderId, note })}
+              />
+            </Can>
+          )}
         </SheetSection>
       )}
 

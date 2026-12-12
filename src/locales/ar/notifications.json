@@ -18,7 +18,11 @@
       "NEW_COMPLAINT": "شكوى جديدة",
       "COMPLAINT_MESSAGE": "رد على شكوى",
       "ACCOUNT_DELETION_REQUESTED": "طلب حذف حساب",
-      "GENERAL": "عام"
+      "GENERAL": "عام",
+      "SHIPMENT_CREATION_FAILED": "فشل إنشاء الشحنة",
+      "SHIPMENT_HANDLING_OVERDUE": "تأخر تجهيز الشحنة",
+      "SHIPMENT_RETURNED": "إرجاع الشحنة",
+      "SHIPPING_CASE_OPENED": "فتح حالة شحن"
     }
   },
   "groups": {

@@ -20,6 +20,7 @@ import {
   type RatingsSellerRow,
   type ReportDateRange,
   type ReportMeta,
+  type RefundEnforceResult,
 } from '@/types/api'
 
 /*
@@ -108,6 +109,18 @@ export async function exportFinancialReport(
 export async function getOrderDrilldown(orderId: string): Promise<OrderDrilldown> {
   const res = await api.get<ApiEnvelope<OrderDrilldown> | OrderDrilldown>(
     `/admin/reports/financial/orders/${orderId}`,
+  )
+  return unwrap(res.data)
+}
+
+/** Refunds the buyer in full and recovers it from the seller. Cannot be undone. */
+export async function enforceRejectedRefund(args: {
+  orderId: string
+  note: string
+}): Promise<RefundEnforceResult> {
+  const res = await api.post<ApiEnvelope<RefundEnforceResult> | RefundEnforceResult>(
+    `/admin/orders/${args.orderId}/refund/enforce`,
+    { note: args.note },
   )
   return unwrap(res.data)
 }
