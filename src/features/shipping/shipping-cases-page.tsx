@@ -46,6 +46,17 @@ export function ShippingCasesPage() {
     ? rows.filter((r) => r.orderId === selected.orderId && r.id !== selected.id).length
     : 0
 
+  // The API cannot filter by order; the latest resolved cases are the best record of earlier payouts.
+  const { data: resolved } = useShippingCasesQuery(
+    { status: 'RESOLVED', page: 1, limit: 100 },
+    !!selected && selected.status === 'OPEN',
+  )
+  const priorPaid = selected
+    ? (resolved?.data ?? [])
+        .filter((r) => r.orderId === selected.orderId && r.id !== selected.id)
+        .reduce((sum, r) => sum + (r.refundToBuyer ?? 0) + (r.refundToSeller ?? 0), 0)
+    : 0
+
   const columns = useShippingCaseColumns()
 
   const toolbar = (
@@ -88,6 +99,7 @@ export function ShippingCasesPage() {
       <ShippingCaseSheet
         shippingCase={selected}
         siblingCount={siblingCount}
+        priorPaid={priorPaid}
         onClose={() => setSelectedId(null)}
       />
     </div>

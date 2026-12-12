@@ -22,7 +22,7 @@
       "SHIPMENT_CREATION_FAILED": "فشل إنشاء الشحنة",
       "SHIPMENT_HANDLING_OVERDUE": "تأخر تجهيز الشحنة",
       "SHIPMENT_RETURNED": "إرجاع الشحنة",
-      "SHIPPING_CASE_OPENED": "فتح حالة شحن"
+      "SHIPPING_CASE_OPENED": "حالة شحن جديدة"
     }
   },
   "groups": {
