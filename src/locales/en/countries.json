@@ -1,18 +1,19 @@
 {
   "page_title": "Countries",
-  "page_description": "Manage supported countries",
+  "page_description": "Manage countries for sign-up and shipping",
   "meta": {
     "total_countries": "{{count, number}} countries"
   },
   "columns": {
     "country": "Country",
     "iso_code": "ISO Code",
-    "enabled": "Enabled",
+    "shipping": "Shipping",
+    "enabled": "Sign-up",
     "sort_order": "Sort Order",
     "created_at": "Created At"
   },
   "filters": {
-    "enabled": "Status",
+    "enabled": "Sign-up status",
     "search_placeholder": "Search by name (EN or AR)"
   },
   "enabled_options": {
@@ -22,13 +23,14 @@
   "actions": {
     "create": "Add Country",
     "edit": "Edit",
+    "manage_regions": "Manage cities and states",
     "delete": "Delete",
-    "enable": "Enable",
-    "disable": "Disable",
+    "enable": "Enable sign-up",
+    "disable": "Disable sign-up",
     "create_success": "Country created",
     "update_success": "Country updated",
     "delete_success": "Country deleted",
-    "toggle_success": "Country availability updated"
+    "toggle_success": "Sign-up availability updated"
   },
   "errors": {
     "create_failed": "Could not create country",
@@ -39,10 +41,17 @@
     "name_ar_required": "Enter the Arabic name.",
     "iso_invalid": "Enter a 3-letter ISO code (e.g. SAU).",
     "image_required": "Add a flag image.",
-    "sort_order_invalid": "Sort order must be zero or greater."
+    "sort_order_invalid": "Sort order must be zero or greater.",
+    "has_linked_users": "This country cannot be deleted because it is linked to registered users.",
+    "has_linked_stores": "This country cannot be deleted because it is linked to seller stores.",
+    "has_linked_banks": "This country cannot be deleted because it is linked to banks. Delete those banks or move them to another country first.",
+    "conflict": "A country with this name or code already exists.",
+    "iso2_invalid": "Enter a 2-letter code (e.g. SA).",
+    "iso2_required_for_shipping": "Set the 2-letter code before enabling shipping.",
+    "iso2_cannot_clear": "The 2-letter code cannot be removed once set. Enter a valid code."
   },
   "form": {
-    "dialog_description": "Names, flag image, and ISO code determine how the country appears in the registration list.",
+    "dialog_description": "Names, flag, and codes set how the country appears at sign-up and whether buyers can ship there.",
     "create_title": "Add Country",
     "edit_title": "Edit Country",
     "name_en": "Name (English)",
@@ -53,7 +62,7 @@
     "iso_code_placeholder": "SAU",
     "image_url": "Flag Image URL",
     "image_url_placeholder": "https://flagcdn.com/w320/sa.png",
-    "is_enabled": "Enabled",
+    "is_enabled": "Available at sign-up",
     "sort_order": "Sort Order",
     "sort_order_hint": "Lower numbers appear first in the registration country list.",
     "section_names": "Names",
@@ -61,7 +70,19 @@
     "section_flag": "Flag image",
     "section_visibility": "Registration",
     "enabled_hint": "Enabled countries appear in the registration country list.",
-    "iso_locked_hint": "ISO code cannot be changed after the country is created."
+    "iso_locked_hint": "ISO code cannot be changed after the country is created.",
+    "section_shipping": "Shipping",
+    "shipping_description": "Buyers can save an address only in an active city of a country with shipping on.",
+    "iso2_code": "ISO alpha-2 code",
+    "iso2_code_placeholder": "SA",
+    "iso2_code_hint": "Sent to Aramex. Required before shipping can be turned on.",
+    "is_shipping_enabled": "Shipping enabled",
+    "is_shipping_enabled_hint": "Buyers can pick this country in address forms. Add active cities first.",
+    "is_shipping_enabled_needs_iso2": "Enter the 2-letter code to turn shipping on.",
+    "postal_code_required": "Postal code required",
+    "postal_code_required_hint": "Addresses in this country must include a postal code.",
+    "state_required": "State required",
+    "state_required_hint": "Addresses in this country must include a state. Add active states first."
   },
   "delete_dialog": {
     "title": "Delete {{name}}",
@@ -72,5 +93,108 @@
     "no_data_hint": "Add the first country to populate the registration list.",
     "no_results_title": "No countries match these filters",
     "no_results_hint": "Try clearing the search or status filter."
+  },
+  "detail": {
+    "not_found_title": "Country not found",
+    "not_found_hint": "It may have been deleted. Go back to the countries list.",
+    "load_failed": "Could not load this country.",
+    "retry": "Retry",
+    "no_iso2": "no alpha-2 code",
+    "postal_code_required": "Postal code required",
+    "postal_code_optional": "Postal code optional",
+    "state_required": "State required",
+    "state_optional": "State optional",
+    "warnings": {
+      "no_active_cities": "Shipping is on but this country has no active cities. Buyers cannot save any address here until you add or activate a city.",
+      "no_active_states": "State is required but this country has no active states. Buyers cannot save any address here until you add or activate a state."
+    },
+    "shipping_on": "Shipping on",
+    "shipping_off": "Shipping off"
+  },
+  "regions": {
+    "columns": {
+      "name_en": "Name (English)",
+      "name_ar": "Name (Arabic)",
+      "status": "Status",
+      "sort_order": "Sort Order"
+    },
+    "form": {
+      "section_names": "Names",
+      "section_order": "Order and status",
+      "name_en": "Name (English)",
+      "name_ar": "Name (Arabic)",
+      "aramex_hint": "Aramex receives the English name. Use the spelling Aramex accepts.",
+      "sort_order": "Sort order",
+      "sort_order_hint": "Lower numbers appear first in address forms.",
+      "is_active": "Active"
+    },
+    "errors": {
+      "name_en_required": "Enter the English name.",
+      "name_ar_required": "Enter the Arabic name.",
+      "name_too_long": "Use 100 characters or fewer.",
+      "sort_order_invalid": "Sort order must be a whole number, zero or greater.",
+      "conflict": "An entry with this name already exists in this country.",
+      "not_found": "This entry no longer exists. Refresh the list."
+    },
+    "cities": {
+      "tab": "Cities",
+      "description": "Cities buyers can pick in address forms. Inactive cities stay on saved addresses but cannot be picked for new ones.",
+      "create": "Add city",
+      "create_title": "Add City",
+      "edit_title": "Edit City",
+      "edit": "Edit",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "delete": "Delete",
+      "active_hint": "Only active cities appear in address forms.",
+      "create_success": "City added",
+      "update_success": "City updated",
+      "delete_success": "City deleted",
+      "save_failed": "Could not save city",
+      "delete_failed": "Could not delete city",
+      "load_failed": "Could not load cities.",
+      "in_use": "{{name}} is used by saved addresses or stores and cannot be deleted.",
+      "in_use_hint": "Deactivate the city instead to hide it from new addresses.",
+      "delete_dialog": {
+        "title": "Delete {{name}}",
+        "description": "Delete {{name}}? This is permanent. A city used by addresses or stores cannot be deleted."
+      },
+      "empty": {
+        "no_data_title": "No cities yet",
+        "no_data_hint": "Add the first city so buyers can save addresses here.",
+        "no_results_title": "No cities match",
+        "no_results_hint": "Try a different search."
+      }
+    },
+    "states": {
+      "tab": "States",
+      "description": "States buyers can pick in address forms. Inactive states stay on saved addresses but cannot be picked for new ones.",
+      "create": "Add state",
+      "create_title": "Add State",
+      "edit_title": "Edit State",
+      "edit": "Edit",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "delete": "Delete",
+      "active_hint": "Only active states appear in address forms.",
+      "create_success": "State added",
+      "update_success": "State updated",
+      "delete_success": "State deleted",
+      "save_failed": "Could not save state",
+      "delete_failed": "Could not delete state",
+      "load_failed": "Could not load states.",
+      "in_use": "{{name}} is used by saved addresses or stores and cannot be deleted.",
+      "in_use_hint": "Deactivate the state instead to hide it from new addresses.",
+      "delete_dialog": {
+        "title": "Delete {{name}}",
+        "description": "Delete {{name}}? This is permanent. A state used by addresses or stores cannot be deleted."
+      },
+      "empty": {
+        "no_data_title": "No states yet",
+        "no_data_hint": "Add the first state so buyers can save addresses here.",
+        "no_results_title": "No states match",
+        "no_results_hint": "Try a different search."
+      }
+    }
   }
 }

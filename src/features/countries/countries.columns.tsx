@@ -52,6 +52,26 @@ export function useCountryColumns(): ColumnDef<Country>[] {
       size: 96,
     },
     {
+      id: 'shipping',
+      accessorFn: (row) => row.is_shipping_enabled,
+      header: t('countries:columns.shipping'),
+      cell: ({ row }) => {
+        const c = row.original
+        return (
+          <div className="flex items-center gap-2">
+            <StatusBadge type="boolean" status={c.is_shipping_enabled ? 'true' : 'false'} />
+            {c.iso2_code ? (
+              <span className="font-mono text-xs tabular-nums tracking-wide text-muted-foreground">
+                {c.iso2_code}
+              </span>
+            ) : null}
+          </div>
+        )
+      },
+      size: 150,
+      enableSorting: false,
+    },
+    {
       accessorKey: 'is_enabled',
       header: t('countries:columns.enabled'),
       cell: ({ getValue }) => (
@@ -64,7 +84,7 @@ export function useCountryColumns(): ColumnDef<Country>[] {
       header: t('countries:columns.sort_order'),
       cell: ({ getValue }) => (
         <span className="font-mono text-sm tabular-nums text-muted-foreground">
-          {getValue<number>()}
+          {format.number(getValue<number>())}
         </span>
       ),
       size: 88,
