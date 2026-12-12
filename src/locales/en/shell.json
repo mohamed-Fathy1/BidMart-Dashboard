@@ -27,7 +27,12 @@
     "settings_general": "General",
     "settings_content": "Content",
     "live_show_settings": "Live show duration",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "shipping": "Shipping",
+    "shipments": "Shipments",
+    "shipping_cases": "Shipping Cases",
+    "status_mappings": "Status Mappings",
+    "aramex_account": "Aramex Account"
   },
   "topbar": {
     "notifications": "Notifications",

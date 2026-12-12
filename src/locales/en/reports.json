@@ -267,5 +267,18 @@
       "no_results_title": "No shows in this range",
       "no_results_hint": "Widen the range."
     }
+  },
+  "enforce_refund": {
+    "action": "Enforce refund",
+    "hint": "The seller rejected this refund on a delivered order. Enforcing refunds the buyer in full and recovers the amount from the seller. It cannot be undone.",
+    "title": "Enforce refund on order {{number}}",
+    "description": "The buyer gets {{amount}} back in full. The amount is recovered from the seller's held funds, or charged after payout. This cannot be undone.",
+    "note_label": "Reason (shown in the audit trail)",
+    "confirm": "Enforce refund",
+    "success": "Refund enforced",
+    "failed": "Could not enforce the refund",
+    "not_enforceable": "Only a refund the seller rejected on a delivered order can be enforced.",
+    "order_not_found": "Order not found.",
+    "wallet_not_found": "The buyer or seller wallet was not found."
   }
 }
