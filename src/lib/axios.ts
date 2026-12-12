@@ -151,9 +151,12 @@ function endSession(reason: SessionEndReason): Promise<never> {
 function handleResponseError(error: unknown): Promise<never> {
   const reason = sessionEndReason(error)
   if (reason) return endSession(reason)
+  // Other 403 codes (e.g. SHIPPING_SIMULATOR_DISABLED) are feature states the caller reports.
+  const code = extractApiErrorCode(error)
   if (
     axios.isAxiosError(error) &&
     error.response?.status === 403 &&
+    (code === undefined || code === 'FORBIDDEN') &&
     !requestIsPublicAdminAuth(error.config)
   ) {
     toast.error(i18n.t('common:errors.permission_denied'))

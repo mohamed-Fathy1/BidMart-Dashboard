@@ -85,6 +85,14 @@ export const PERMISSIONS = {
   reports: {
     view: "admin:reports:view",
   },
+  /** View and manage are independent grants; a shipment operator needs both. */
+  shipments: {
+    view: "admin:shipments:view",
+    manage: "admin:shipments:manage",
+  },
+  orders: {
+    update: "admin:orders:update",
+  },
 } as const;
 
 // For each group K, collect the union of its values; then union across all groups.

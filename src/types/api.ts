@@ -190,6 +190,22 @@ export interface Country {
   created_at: string;
   /** Present on create/update/detail; list rows may omit. */
   updated_at?: string;
+  /** ISO 3166-1 alpha-2 sent to Aramex; required before `is_shipping_enabled`. */
+  iso2_code: string | null;
+  /** Buyers can save addresses here (needs `iso2_code` and active cities). */
+  is_shipping_enabled: boolean;
+  postal_code_required: boolean;
+  state_required: boolean;
+}
+
+/** City or state row under a country (`/admin/countries/:id/cities|states`). */
+export interface CountryRegion {
+  id: string;
+  country_id: string;
+  name_en: string;
+  name_ar: string;
+  is_active: boolean;
+  sort_order: number;
 }
 
 /* ------------------------------------------------------------------ */
@@ -583,12 +599,24 @@ export interface SocialMediaLinks {
 export interface SystemSettings {
   phone_numbers: PhoneEntry[];
   whatsapp_numbers: PhoneEntry[];
-  email: string;
+  email: string | null;
   dollar_to_riyal_rate: number;
   order_commission_percentage: number;
   referral_amount_sar: number;
   min_liquidation_amount_sar: number;
-  social_media: SocialMediaLinks;
+  tax_percentage: number;
+  vat_registration_number: string | null;
+  flat_shipping_cost: number;
+  max_shipment_weight_kg: number;
+  standard_weight_band_kg: number;
+  max_product_weight_kg: number;
+  max_product_dimension_cm: number;
+  offer_payment_window_hours: number;
+  handling_deadline_hours: number;
+  order_payment_window_minutes: number;
+  auction_payment_window_minutes: number;
+  giveaway_claim_deadline_hours: number;
+  social_media: SocialMediaLinks | null;
   updated_at?: string;
 }
 
@@ -661,7 +689,11 @@ export type NotificationType =
   | "NEW_COMPLAINT"
   | "COMPLAINT_MESSAGE"
   | "ACCOUNT_DELETION_REQUESTED"
-  | "GENERAL";
+  | "GENERAL"
+  | "SHIPMENT_CREATION_FAILED"
+  | "SHIPMENT_HANDLING_OVERDUE"
+  | "SHIPMENT_RETURNED"
+  | "SHIPPING_CASE_OPENED";
 
 /** Deep-link target the dashboard can open from a notification row. */
 export type NotificationActionType =
@@ -669,7 +701,8 @@ export type NotificationActionType =
   | "USER"
   | "SUPPORT"
   | "SETTLEMENT"
-  | "COMPLAINT";
+  | "COMPLAINT"
+  | "ORDER";
 
 /** Row from GET /admin/notifications — dual-language; no Accept-Language. */
 export interface AdminNotification {
@@ -1118,4 +1151,162 @@ export function unwrapPaginatedWithMeta<TRow, TMeta extends PaginationMeta>(
     throw new Error("unwrapPaginatedWithMeta: response has no `meta` — endpoint not paginated?");
   }
   return { data, meta };
+}
+
+/* ------------------------------------------------------------------ */
+/*  Shipping (Aramex)                                                  */
+/* ------------------------------------------------------------------ */
+
+export const SHIPMENT_STATUSES = [
+  "OPEN",
+  "CREATION_FAILED",
+  "READY_TO_SHIP",
+  "SHIPPED",
+  "OUT_FOR_DELIVERY",
+  "HELD_AT_CUSTOMS",
+  "DELIVERED",
+  "DELIVERY_FAILED",
+  "RETURNED_TO_SELLER",
+  "CANCELLED",
+] as const;
+
+export type ShipmentStatus = (typeof SHIPMENT_STATUSES)[number];
+
+export interface ShipmentOrder {
+  id: string;
+  ref: string;
+  status: OrderStatus;
+  productTitle: string | null;
+  weightKg: number;
+  shippingFee: number;
+}
+
+/** Row from GET /admin/shipments. */
+export interface ShipmentListItem {
+  id: string;
+  sellerId: string;
+  buyerId: string;
+  /** Creation failed, returned, pickup error, or no tracking for 24 h. Not filterable server-side. */
+  needsAttention: boolean;
+  status: ShipmentStatus;
+  statusLabel: string;
+  trackingNumber: string | null;
+  labelAvailable: boolean;
+  weightKg: number;
+  productGroup: string | null;
+  numberOfPieces: number | null;
+  /** Calendar date (`YYYY-MM-DD`), not a timestamp. */
+  pickupDate: string | null;
+  handlingDeadlineAt: string | null;
+  readyAt: string | null;
+  shippedAt: string | null;
+  deliveredAt: string | null;
+  lastError: string | null;
+  pickupError: string | null;
+  destinationCity: string | null;
+  recipientName: string | null;
+  orders: ShipmentOrder[];
+  createdAt: string;
+}
+
+export interface ShipmentEvent {
+  updateCode: string;
+  description: string;
+  location: string | null;
+  occurredAt: string;
+}
+
+/** Aramex call log. Request/response bodies carry buyer and seller personal data. */
+export interface ShipmentLog {
+  operation: string;
+  success: boolean;
+  error: string | null;
+  request: Record<string, unknown> | null;
+  response: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+/** GET /admin/shipments/:id; also returned by retry, refresh-tracking and simulate-tracking. */
+export interface ShipmentDetail extends ShipmentListItem {
+  aramexCost: number | null;
+  retainedShippingAmount: number;
+  events: ShipmentEvent[];
+  logs: ShipmentLog[];
+}
+
+export interface ShipmentLabel {
+  shipmentId: string;
+  trackingNumber: string;
+  labelUrl: string;
+}
+
+export interface ShipmentStatusMapping {
+  updateCode: string;
+  status: ShipmentStatus;
+  description: string;
+}
+
+export type AramexEnvironment = "TEST" | "LIVE";
+
+export type AramexCredentialsSource = "database" | "environment" | "simulator" | "none";
+
+export interface AramexCredentialsStatus {
+  /** Values exist; they are never verified with Aramex. */
+  configured: boolean;
+  source: AramexCredentialsSource;
+  environment: AramexEnvironment;
+  accountNumberMasked: string | null;
+  accountEntity: string | null;
+}
+
+export interface AramexCredentials {
+  username: string;
+  password: string;
+  accountNumber: string;
+  accountPin: string;
+  accountEntity: string;
+  accountCountryCode: string;
+}
+
+export type ShippingCaseKind = "DAMAGED" | "LOST" | "NOT_RECEIVED";
+export type ShippingCaseStatus = "OPEN" | "RESOLVED";
+
+/** Row from GET /admin/shipping-cases (there is no detail endpoint). */
+export interface ShippingCase {
+  id: string;
+  orderId: string;
+  orderRef: string;
+  shipmentId: string | null;
+  trackingNumber: string | null;
+  kind: ShippingCaseKind;
+  status: ShippingCaseStatus;
+  description: string;
+  photoUrls: string[];
+  orderTotal: number;
+  currencyCode: string;
+  refundToBuyer: number | null;
+  refundToSeller: number | null;
+  decisionNote: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+}
+
+/** 201 from POST /admin/shipments/:id/weight-discrepancy. */
+export interface WeightChargeResult {
+  id: string;
+  amount: number;
+  /** Taken from the seller's spendable balance now; the rest comes from later releases. */
+  collectedAmount: number;
+  currencyCode: string;
+}
+
+/** 200 from POST /admin/orders/:id/refund/enforce. */
+export interface RefundEnforceResult {
+  canRequest: boolean;
+  windowEndsAt: string | null;
+  requestsUsed: number;
+  status: OrderRefundStatus | null;
+  requestedAt: string | null;
+  refundedAmount: number | null;
+  maxRefundable: number;
 }

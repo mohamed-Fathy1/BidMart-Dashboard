@@ -24,6 +24,11 @@ import {
   Star,
   ShoppingBag,
   Video,
+  Truck,
+  Package,
+  PackageX,
+  ListTree,
+  KeyRound,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { PERMISSIONS, type Permission } from '@/lib/permissions'
@@ -143,6 +148,43 @@ export const navSections: NavSection[] = [
         ],
       },
       { kind: 'leaf', labelKey: 'shell:nav.countries', icon: Globe, to: '/countries', permission: PERMISSIONS.countries.view },
+      {
+        kind: 'group',
+        labelKey: 'shell:nav.shipping',
+        icon: Truck,
+        defaultTo: '/shipping/shipments',
+        matchPath: '/shipping',
+        children: [
+          {
+            kind: 'leaf',
+            labelKey: 'shell:nav.shipments',
+            icon: Package,
+            to: '/shipping/shipments',
+            permission: PERMISSIONS.shipments.view,
+          },
+          {
+            kind: 'leaf',
+            labelKey: 'shell:nav.shipping_cases',
+            icon: PackageX,
+            to: '/shipping/cases',
+            permission: PERMISSIONS.shipments.view,
+          },
+          {
+            kind: 'leaf',
+            labelKey: 'shell:nav.status_mappings',
+            icon: ListTree,
+            to: '/shipping/status-mappings',
+            permission: PERMISSIONS.shipments.view,
+          },
+          {
+            kind: 'leaf',
+            labelKey: 'shell:nav.aramex_account',
+            icon: KeyRound,
+            to: '/shipping/aramex',
+            permission: PERMISSIONS.shipments.manage,
+          },
+        ],
+      },
       {
         kind: 'group',
         labelKey: 'shell:nav.finance',

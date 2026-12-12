@@ -27,7 +27,12 @@
     "settings_general": "عام",
     "settings_content": "المحتوى",
     "live_show_settings": "مدة البث المباشر",
-    "notifications": "الإشعارات"
+    "notifications": "الإشعارات",
+    "shipping": "الشحن",
+    "shipments": "الشحنات",
+    "shipping_cases": "حالات الشحن",
+    "status_mappings": "ربط حالات الشحن",
+    "aramex_account": "حساب أرامكس"
   },
   "topbar": {
     "notifications": "الإشعارات",

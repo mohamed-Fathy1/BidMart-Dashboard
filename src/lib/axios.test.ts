@@ -174,4 +174,13 @@ describe('api response interceptor', () => {
     expect(toast.error).toHaveBeenCalledWith('common:errors.permission_denied')
     expect(clearSession).not.toHaveBeenCalled()
   })
+
+  it('rejects any other 403 code as a plain rejection without the permission toast', async () => {
+    vi.mocked(toast.error).mockClear()
+    await expect(onRejected(makeEnvelopeError(403, 'SHIPPING_SIMULATOR_DISABLED'))).rejects.toMatchObject({
+      code: 'SHIPPING_SIMULATOR_DISABLED',
+      status: 403,
+    })
+    expect(toast.error).not.toHaveBeenCalled()
+  })
 })
