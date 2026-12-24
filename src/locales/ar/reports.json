@@ -4,7 +4,9 @@
     "retry": "إعادة المحاولة",
     "load_failed": "تعذر تحميل هذا التقرير.",
     "view_customer": "عرض العميل",
-    "view_seller": "عرض البائع"
+    "view_seller": "عرض البائع",
+    "copied": "تم النسخ",
+    "copy_failed": "تعذّر النسخ"
   },
   "errors": {
     "REPORT_EXPORT_TOO_LARGE": "هذا التصدير كبير جدًا. ضيّق عوامل التصفية وحاول مرة أخرى."
@@ -51,11 +53,30 @@
     "CREATED": "أُنشئ",
     "PAID": "دُفع",
     "PROCESSING": "قيد المعالجة",
-    "SHIPPED": "شُحن",
-    "DELIVERED": "وُصّل",
+    "READY_TO_SHIP": "جاهز للشحن",
+    "SHIPPED": "تم الشحن",
+    "OUT_FOR_DELIVERY": "خرج للتسليم",
+    "HELD_AT_CUSTOMS": "لدى الجمارك",
+    "DELIVERY_FAILED": "تعذّر التسليم",
+    "DELIVERED": "تم التسليم",
+    "RETURNED_TO_SELLER": "أُعيد إلى البائع",
     "CANCELLED": "أُلغي",
     "REFUND_REQUESTED": "طُلب الاسترداد",
     "REFUNDED": "استُرد"
+  },
+  "history_actor": {
+    "BUYER": "المشتري",
+    "SELLER": "البائع",
+    "ADMIN": "المشرف",
+    "SYSTEM": "النظام",
+    "ARAMEX": "أرامكس"
+  },
+  "cancel_reason": {
+    "BUYER_CANCELLED": "ألغاه المشتري",
+    "SELLER_DECLINED": "رفضه البائع",
+    "PAYMENT_WINDOW_EXPIRED": "انتهت مهلة الدفع",
+    "CLAIM_EXPIRED": "انتهت مهلة استلام الهدية",
+    "RETURNED_TO_SELLER": "أُعيدت الشحنة إلى البائع"
   },
   "sale_type": {
     "AUCTION": "مزاد",
@@ -87,9 +108,46 @@
     "amount": "مبلغ ماي فاتورة",
     "amount_hint": "بعملة حساب ماي فاتورة، وقد تختلف عن عملة الطلب.",
     "copy_invoice_id": "نسخ رقم الفاتورة",
-    "copy_payment_id": "نسخ رقم الدفعة",
-    "copied": "تم النسخ",
-    "copy_failed": "تعذّر النسخ"
+    "copy_payment_id": "نسخ رقم الدفعة"
+  },
+  "shipment": {
+    "none": "لا توجد شحنة بعد.",
+    "cancelled_before_shipping": "أُلغي الطلب قبل شحنه.",
+    "view": "عرض الشحنة",
+    "creation_error": "رفضت أرامكس الطرد",
+    "status": "حالة الشحنة",
+    "arrival": "الوصول",
+    "arrived": "وصل",
+    "not_arrived": "لم يصل",
+    "carrier_not_reported": "لم يبلّغ الناقل عن التسليم.",
+    "buyer_confirmed": "أكّد المشتري الاستلام، ولم يبلّغ الناقل عنه.",
+    "carrier": "الناقل",
+    "copy_tracking": "نسخ رقم التتبع",
+    "pickup": "الاستلام من البائع",
+    "pickup_window": "بتوقيت السعودية:",
+    "pickup_not_booked": "لم يُحجز الاستلام",
+    "late": "فاتت المهلة: لم يجهز للشحن في الوقت المحدد",
+    "parcel": "الطرد",
+    "pieces_zero": "{{count, number}} قطعة",
+    "pieces_one": "قطعة واحدة",
+    "pieces_two": "قطعتان",
+    "pieces_few": "{{count, number}} قطع",
+    "pieces_many": "{{count, number}} قطعة",
+    "pieces_other": "{{count, number}} قطعة",
+    "cost_hint": "تتحملها بيدمارت عن الطرد كاملًا.",
+    "recipient": "المستلم",
+    "address_separator": "، ",
+    "last_tracked": "آخر استعلام من أرامكس",
+    "track": "التتبع على أرامكس",
+    "label": "بوليصة الشحن",
+    "other_orders": "طلبات أخرى في هذا الطرد",
+    "other_orders_hint": "طلب واحد فقط في الطرد يدفع رسوم الشحن.",
+    "log_zero": "سجل أرامكس ({{count, number}})",
+    "log_one": "سجل أرامكس ({{count, number}})",
+    "log_two": "سجل أرامكس ({{count, number}})",
+    "log_few": "سجل أرامكس ({{count, number}})",
+    "log_many": "سجل أرامكس ({{count, number}})",
+    "log_other": "سجل أرامكس ({{count, number}})"
   },
   "order_detail": {
     "title": "الطلب <number>{{number}}</number>",
@@ -104,6 +162,7 @@
       "money": "المبالغ",
       "payment": "الدفع",
       "refund": "الاسترداد",
+      "shipment": "الشحنة",
       "history": "السجل"
     },
     "fields": {
@@ -127,7 +186,8 @@
       "refund_not_agreed": "لم يُتفق عليه بعد",
       "requested_at": "طُلب",
       "resolved_at": "حُسم",
-      "unresolved": "قيد الانتظار"
+      "unresolved": "قيد الانتظار",
+      "cancel_reason": "سبب الإلغاء"
     },
     "history_empty": "لا يوجد سجل بعد.",
     "split": "توزيع الإجمالي",

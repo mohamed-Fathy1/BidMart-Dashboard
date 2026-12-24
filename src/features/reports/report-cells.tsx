@@ -53,3 +53,16 @@ export function EmptyCell() {
   const { t } = useTranslation()
   return <span className="text-muted-foreground">{t('reports:common.none')}</span>
 }
+
+interface IdValueProps {
+  id: string | null
+}
+
+export function IdValue({ id }: IdValueProps) {
+  if (!id) return <EmptyCell />
+  return (
+    <bdi dir="ltr" className="min-w-0 break-all font-mono text-xs">
+      {id}
+    </bdi>
+  )
+}

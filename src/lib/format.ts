@@ -120,6 +120,12 @@ export const format = {
     }).format(d)
   },
 
+  /** An `HH:mm` clock time with no time zone: only the digits are localized. */
+  wallTime(hhMm: string): string {
+    const digits = new Intl.NumberFormat(getLocale())
+    return hhMm.replace(/\d/g, (digit) => digits.format(Number(digit)))
+  },
+
   month(yyyyMm: string, opts?: { withYear?: boolean }): string {
     const match = /^(\d{4})-(\d{2})$/.exec(yyyyMm)
     if (!match) return yyyyMm

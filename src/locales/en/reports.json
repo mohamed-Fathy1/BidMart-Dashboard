@@ -4,7 +4,9 @@
     "retry": "Retry",
     "load_failed": "Could not load this report.",
     "view_customer": "View customer",
-    "view_seller": "View seller"
+    "view_seller": "View seller",
+    "copied": "Copied",
+    "copy_failed": "Could not copy"
   },
   "errors": {
     "REPORT_EXPORT_TOO_LARGE": "This export is too large. Narrow the filters and try again."
@@ -51,11 +53,30 @@
     "CREATED": "Created",
     "PAID": "Paid",
     "PROCESSING": "Processing",
+    "READY_TO_SHIP": "Ready to ship",
     "SHIPPED": "Shipped",
+    "OUT_FOR_DELIVERY": "Out for delivery",
+    "HELD_AT_CUSTOMS": "Held at customs",
+    "DELIVERY_FAILED": "Delivery failed",
     "DELIVERED": "Delivered",
+    "RETURNED_TO_SELLER": "Returned to seller",
     "CANCELLED": "Cancelled",
     "REFUND_REQUESTED": "Refund requested",
     "REFUNDED": "Refunded"
+  },
+  "history_actor": {
+    "BUYER": "Buyer",
+    "SELLER": "Seller",
+    "ADMIN": "Admin",
+    "SYSTEM": "System",
+    "ARAMEX": "Aramex"
+  },
+  "cancel_reason": {
+    "BUYER_CANCELLED": "The buyer cancelled",
+    "SELLER_DECLINED": "The seller declined",
+    "PAYMENT_WINDOW_EXPIRED": "Not paid in time",
+    "CLAIM_EXPIRED": "The giveaway winner did not claim it in time",
+    "RETURNED_TO_SELLER": "Aramex could not deliver and returned the parcel"
   },
   "sale_type": {
     "AUCTION": "Auction",
@@ -87,9 +108,38 @@
     "amount": "MyFatoorah amount",
     "amount_hint": "In the MyFatoorah account currency, which can differ from the order currency.",
     "copy_invoice_id": "Copy invoice ID",
-    "copy_payment_id": "Copy payment ID",
-    "copied": "Copied",
-    "copy_failed": "Could not copy"
+    "copy_payment_id": "Copy payment ID"
+  },
+  "shipment": {
+    "none": "No shipment yet.",
+    "cancelled_before_shipping": "Cancelled before it was shipped.",
+    "view": "View shipment",
+    "creation_error": "Aramex refused the parcel",
+    "status": "Shipment status",
+    "arrival": "Arrived",
+    "arrived": "Yes",
+    "not_arrived": "No",
+    "carrier_not_reported": "The carrier has not reported the delivery.",
+    "buyer_confirmed": "Confirmed by the buyer. The carrier has not reported it.",
+    "carrier": "Carrier",
+    "copy_tracking": "Copy tracking number",
+    "pickup": "Pickup from seller",
+    "pickup_window": "Saudi time:",
+    "pickup_not_booked": "Pickup not booked",
+    "late": "Missed: not ready to ship in time",
+    "parcel": "Parcel",
+    "pieces_one": "{{count, number}} piece",
+    "pieces_other": "{{count, number}} pieces",
+    "cost_hint": "Charged to BidMart for the whole parcel.",
+    "recipient": "Recipient",
+    "address_separator": ", ",
+    "last_tracked": "Last checked with Aramex",
+    "track": "Track on Aramex",
+    "label": "Shipping label",
+    "other_orders": "Other orders in this parcel",
+    "other_orders_hint": "Only one order in a parcel pays the shipping fee.",
+    "log_one": "Aramex log ({{count, number}} update)",
+    "log_other": "Aramex log ({{count, number}} updates)"
   },
   "order_detail": {
     "title": "Order <number>{{number}}</number>",
@@ -104,6 +154,7 @@
       "money": "Money",
       "payment": "Payment",
       "refund": "Refund",
+      "shipment": "Shipment",
       "history": "History"
     },
     "fields": {
@@ -127,7 +178,8 @@
       "refund_not_agreed": "Not agreed yet",
       "requested_at": "Requested",
       "resolved_at": "Resolved",
-      "unresolved": "Pending"
+      "unresolved": "Pending",
+      "cancel_reason": "Cancel reason"
     },
     "history_empty": "No history yet.",
     "split": "Split of the total",

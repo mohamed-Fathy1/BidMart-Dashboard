@@ -112,6 +112,7 @@ export function OrdersReportPage() {
       <OrderDetailSheet
         orderId={search.order}
         onClose={() => setParam('order', undefined)}
+        onOpenOrder={(orderId) => setParam('order', orderId)}
       />
     </div>
   )

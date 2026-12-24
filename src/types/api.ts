@@ -905,11 +905,25 @@ export type OrderHistoryStep =
   | "CREATED"
   | "PAID"
   | "PROCESSING"
+  | "READY_TO_SHIP"
   | "SHIPPED"
+  | "OUT_FOR_DELIVERY"
+  | "HELD_AT_CUSTOMS"
+  | "DELIVERY_FAILED"
   | "DELIVERED"
+  | "RETURNED_TO_SELLER"
   | "CANCELLED"
   | "REFUND_REQUESTED"
   | "REFUNDED";
+
+export type OrderHistoryActor = "BUYER" | "SELLER" | "ADMIN" | "SYSTEM" | "ARAMEX";
+
+export type OrderCancelReason =
+  | "BUYER_CANCELLED"
+  | "SELLER_DECLINED"
+  | "PAYMENT_WINDOW_EXPIRED"
+  | "CLAIM_EXPIRED"
+  | "RETURNED_TO_SELLER";
 
 export type OrderSaleType = "AUCTION" | "BUY_NOW" | "OFFER" | "GIVEAWAY";
 
@@ -1134,10 +1148,87 @@ export interface OrderRefund {
 }
 
 export interface OrderHistoryEntry {
+  /** Can repeat (two delivery attempts), so it is not a list key. */
   step: OrderHistoryStep;
-  /** Server English label; the UI translates `step` instead. */
+  /** Server English label; shown only for a step the UI has no translation for. */
   label: string;
   at: string;
+  /** Null when the server cannot tell who did it. */
+  by: OrderHistoryActor | null;
+  /** Where Aramex scanned the parcel; null on every other step. */
+  location: string | null;
+}
+
+export interface OrderShipmentPickup {
+  /** Saudi calendar day (`YYYY-MM-DD`). */
+  date: string;
+  /** Saudi local `HH:mm`; print as received. */
+  readyTime: string | null;
+  /** Saudi local `HH:mm`; print as received. */
+  lastPickupTime: string | null;
+  isBooked: boolean;
+  error: string | null;
+}
+
+/** Who receives the parcel; can differ from the order's customer. */
+export interface OrderShipmentRecipient {
+  name: string;
+  phone: string;
+  countryIsoCode: string;
+  cityNameEn: string;
+  cityNameAr: string;
+  district: string | null;
+  addressText: string;
+  additionalDetails: string | null;
+  postalCode: string | null;
+}
+
+export interface OrderShipmentSibling {
+  orderId: string;
+  orderNumber: string;
+  status: OrderStatus;
+  statusLabel: string;
+}
+
+export interface OrderTrackingEvent {
+  at: string;
+  code: string;
+  /** Aramex's own text, always English. */
+  description: string;
+  location: string | null;
+  comments: string | null;
+  /** Null when the code does not change the shipment status. */
+  status: ShipmentStatus | null;
+}
+
+/** The parcel as the order drill-down returns it. `ShipmentDetail` is the shipping module's shape. */
+export interface OrderShipment {
+  id: string;
+  /** Free text on orders shipped before Aramex; null until the parcel is created. */
+  carrier: string | null;
+  trackingNumber: string | null;
+  /** Null without an Aramex number, and for simulated (`SIM`) numbers. */
+  trackingUrl: string | null;
+  /** What the carrier last reported. Use `isDelivered` for "arrived". */
+  status: ShipmentStatus;
+  statusLabel: string;
+  isDelivered: boolean;
+  deliveredAt: string | null;
+  lastTrackedAt: string | null;
+  /** The whole parcel, all its orders included. */
+  weightKg: number;
+  numberOfPieces: number | null;
+  pickup: OrderShipmentPickup | null;
+  handlingDeadlineAt: string | null;
+  isLate: boolean;
+  recipient: OrderShipmentRecipient | null;
+  labelUrl: string | null;
+  error: string | null;
+  /** The whole parcel, in the order's currency. */
+  aramexCost: number | null;
+  otherOrders: OrderShipmentSibling[];
+  /** Oldest first. */
+  trackingEvents: OrderTrackingEvent[];
 }
 
 export interface OrderDrilldown extends OrderPaymentFields {
@@ -1154,6 +1245,10 @@ export interface OrderDrilldown extends OrderPaymentFields {
   money: OrderDrilldownMoney;
   /** Null when no refund was ever requested. */
   refund: OrderRefund | null;
+  /** Null unless the order is cancelled. */
+  cancelReason: OrderCancelReason | null;
+  /** Null while the order is unpaid, and when it was cancelled before it shipped. */
+  shipment: OrderShipment | null;
   /** The order's real history in order; steps without a timestamp are absent. */
   statusHistory: OrderHistoryEntry[];
 }
