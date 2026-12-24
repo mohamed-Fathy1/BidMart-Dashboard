@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { format } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -46,4 +47,9 @@ export function DateCell({ iso, withTime = false }: DateCellProps) {
       {withTime ? format.dateTime(iso) : format.date(iso)}
     </span>
   )
+}
+
+export function EmptyCell() {
+  const { t } = useTranslation()
+  return <span className="text-muted-foreground">{t('reports:common.none')}</span>
 }

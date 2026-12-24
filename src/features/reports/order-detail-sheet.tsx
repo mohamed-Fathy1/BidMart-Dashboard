@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import {
   CheckCircle2,
   CircleDot,
+  Copy,
   CreditCard,
   Package,
   RotateCcw,
@@ -12,6 +13,7 @@ import {
   XCircle,
   type LucideIcon,
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -36,6 +38,12 @@ import {
   useEnforceRefundMutation,
   useOrderDrilldownQuery,
 } from '@/features/reports/reports.queries'
+import {
+  MyFatoorahAmountValue,
+  MyFatoorahIdValue,
+  MyFatoorahStatusValue,
+  PaymentMethodValue,
+} from '@/features/reports/payment-values'
 import type { OrderDrilldown, OrderHistoryStep } from '@/types/api'
 
 interface OrderDetailSheetProps {
@@ -242,6 +250,45 @@ function OrderDetailSheetBody({ data }: OrderDetailSheetBodyProps) {
         </dl>
       </SheetSection>
 
+      <SheetSection title={t('reports:order_detail.sections.payment')}>
+        <dl className="grid gap-4 sm:grid-cols-2">
+          <DetailField
+            label={t('reports:payment.method')}
+            value={<PaymentMethodValue method={data.paymentMethod} />}
+          />
+          <DetailField
+            label={t('reports:payment.status')}
+            value={<MyFatoorahStatusValue status={data.myFatoorahStatus} />}
+          />
+          <DetailField
+            label={t('reports:payment.invoice_id')}
+            value={
+              <CopyableId id={data.myFatoorahInvoiceId} copyLabel={t('reports:payment.copy_invoice_id')} />
+            }
+          />
+          <DetailField
+            label={t('reports:payment.payment_id')}
+            value={
+              <CopyableId id={data.myFatoorahPaymentId} copyLabel={t('reports:payment.copy_payment_id')} />
+            }
+          />
+          <DetailField
+            span={2}
+            label={t('reports:payment.amount')}
+            value={
+              <>
+                <MyFatoorahAmountValue amount={data.myFatoorahAmount} />
+                {data.myFatoorahAmount != null && (
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    {t('reports:payment.amount_hint')}
+                  </span>
+                )}
+              </>
+            }
+          />
+        </dl>
+      </SheetSection>
+
       {data.refund !== null && (
         <SheetSection title={t('reports:order_detail.sections.refund')}>
           <dl className="grid gap-4 sm:grid-cols-2">
@@ -409,6 +456,35 @@ function SheetSection({ title, action, children }: SheetSectionProps) {
       </div>
       {children}
     </section>
+  )
+}
+
+interface CopyableIdProps {
+  id: string | null
+  copyLabel: string
+}
+
+function CopyableId({ id, copyLabel }: CopyableIdProps) {
+  const { t } = useTranslation()
+
+  async function handleCopy(value: string) {
+    try {
+      await navigator.clipboard.writeText(value)
+      toast.success(t('reports:payment.copied'))
+    } catch {
+      toast.error(t('reports:payment.copy_failed'))
+    }
+  }
+
+  return (
+    <span className="flex items-center gap-1">
+      <MyFatoorahIdValue id={id} />
+      {id && (
+        <Button variant="ghost" size="icon-sm" aria-label={copyLabel} onClick={() => void handleCopy(id)}>
+          <Copy className="size-4" />
+        </Button>
+      )}
+    </span>
   )
 }
 

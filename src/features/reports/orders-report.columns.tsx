@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { ColumnDef } from '@tanstack/react-table'
 import type { OrderReportRow } from '@/types/api'
 import { StatusBadge } from '@/components/shared/status-badge'
-import { DateCell, OrderNumberCell, TruncatedTextCell } from '@/features/reports/report-cells'
+import { paymentColumns } from '@/features/reports/payment.columns'
+import { DateCell, EmptyCell, OrderNumberCell, TruncatedTextCell } from '@/features/reports/report-cells'
 import { format } from '@/lib/format'
 
 export function useOrdersReportColumns(): ColumnDef<OrderReportRow>[] {
@@ -63,6 +64,13 @@ export function useOrdersReportColumns(): ColumnDef<OrderReportRow>[] {
         header: t('reports:orders.columns.created'),
         cell: ({ getValue }) => <DateCell iso={getValue<string>()} />,
       },
+      {
+        accessorKey: 'paidAt',
+        header: t('reports:orders.columns.paid'),
+        cell: ({ row }) =>
+          row.original.paidAt ? <DateCell iso={row.original.paidAt} /> : <EmptyCell />,
+      },
+      ...paymentColumns<OrderReportRow>(t),
     ],
     [t],
   )

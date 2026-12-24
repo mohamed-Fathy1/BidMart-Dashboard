@@ -1,5 +1,5 @@
 import { api, fileApi } from '@/lib/axios'
-import { parseContentDispositionFilename, reportExportFilename } from '@/lib/download'
+import { reportExportFilename } from '@/lib/download'
 import {
   unwrap,
   unwrapPaginatedWithMeta,
@@ -47,27 +47,33 @@ export interface FinancialReportFilters extends ReportRangeParams {
 
 export interface ListFinancialReportParams extends FinancialReportFilters, ReportPagingParams {}
 
-export type FinancialExportFormat = 'xlsx' | 'pdf'
-
-export interface RatingsReviewsParams extends ReportRangeParams, ReportPagingParams {
+export interface RatingsReviewsFilters extends ReportRangeParams {
   sellerName?: string
   /** Exact star level, 1 to 5. */
   rating?: number
   categoryId?: string
 }
 
-export interface RatingsSellersParams extends ReportRangeParams, ReportPagingParams {
+export interface RatingsReviewsParams extends RatingsReviewsFilters, ReportPagingParams {}
+
+export interface RatingsSellersFilters extends ReportRangeParams {
   sellerName?: string
 }
 
-export interface OrdersReportParams extends ReportRangeParams, ReportPagingParams {
+export interface RatingsSellersParams extends RatingsSellersFilters, ReportPagingParams {}
+
+export interface OrdersReportFilters extends ReportRangeParams {
   /** Filters the list only; `meta.summary` always describes the whole window. */
   group?: OrderReportGroup
 }
 
-export interface LivestreamsReportParams extends ReportRangeParams, ReportPagingParams {
+export interface OrdersReportParams extends OrdersReportFilters, ReportPagingParams {}
+
+export interface LivestreamsReportFilters extends ReportRangeParams {
   sortBy?: LivestreamSortBy
 }
+
+export interface LivestreamsReportParams extends LivestreamsReportFilters, ReportPagingParams {}
 
 export async function listFinancialReport(
   params: ListFinancialReportParams,
@@ -79,30 +85,49 @@ export async function listFinancialReport(
   return unwrapPaginatedWithMeta(res.data)
 }
 
+export type ReportExportFormat = 'xlsx' | 'pdf'
+
+export interface ReportExportFilters {
+  financial: FinancialReportFilters
+  ratingsReviews: RatingsReviewsFilters
+  ratingsSellers: RatingsSellersFilters
+  orders: OrdersReportFilters
+  livestreams: LivestreamsReportFilters
+}
+
+export type ReportExportKind = keyof ReportExportFilters
+
+const REPORT_EXPORTS: Record<ReportExportKind, { path: string; filePrefix: string }> = {
+  financial: { path: 'financial', filePrefix: 'financial-report' },
+  ratingsReviews: { path: 'ratings', filePrefix: 'ratings-report' },
+  ratingsSellers: { path: 'ratings/sellers', filePrefix: 'seller-ratings-report' },
+  orders: { path: 'orders', filePrefix: 'orders-report' },
+  livestreams: { path: 'livestreams', filePrefix: 'livestreams-report' },
+}
+
 export interface ExportedFile {
   blob: Blob
   filename: string
 }
 
 /**
- * The export takes the table's filters (never `page` / `limit`) and answers
- * with the file body. Errors arrive as a Blob and are decoded by `fileApi`,
- * so `REPORT_EXPORT_TOO_LARGE` surfaces as `error.code`. `resolvedWindow` is the
- * resolved window the page shows; it names the file when the server's name
- * is unreadable.
+ * An export takes the table's filters (never `page` / `limit`, which answer
+ * 400) and returns the file body. Errors arrive as a Blob and are decoded by
+ * `fileApi`, so `REPORT_EXPORT_TOO_LARGE` surfaces as `error.code`.
+ * `resolvedWindow` is the window the page shows; it names the file.
  */
-export async function exportFinancialReport(
-  filters: FinancialReportFilters,
-  format: FinancialExportFormat,
+export async function exportReport<K extends ReportExportKind>(
+  report: K,
+  filters: ReportExportFilters[K],
+  format: ReportExportFormat,
   resolvedWindow: ReportDateRange | undefined,
 ): Promise<ExportedFile> {
-  const res = await fileApi.get<Blob>('/admin/reports/financial/export', {
+  const { path, filePrefix } = REPORT_EXPORTS[report]
+  const res = await fileApi.get<Blob>(`/admin/reports/${path}/export`, {
     params: { ...filters, format },
     responseType: 'blob',
   })
-  const fallback = reportExportFilename('financial-report', format, resolvedWindow)
-  const disposition = res.headers['content-disposition'] as string | undefined
-  return { blob: res.data, filename: parseContentDispositionFilename(disposition, fallback) }
+  return { blob: res.data, filename: reportExportFilename(filePrefix, format, resolvedWindow) }
 }
 
 /** Live on every call; shared by the Financial and Orders & Sales reports. */

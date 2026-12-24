@@ -9,6 +9,15 @@
   "errors": {
     "REPORT_EXPORT_TOO_LARGE": "هذا التصدير كبير جدًا. ضيّق عوامل التصفية وحاول مرة أخرى."
   },
+  "export": {
+    "button": "تصدير",
+    "xlsx": "Excel (.xlsx)",
+    "pdf": "PDF",
+    "pdf_hint": "للنص العربي، استخدم Excel.",
+    "busy": "جارٍ تجهيز الملف…",
+    "started": "بدأ التنزيل.",
+    "failed": "فشل التصدير."
+  },
   "financial_bucket": {
     "COMPLETED": "مكتمل",
     "IN_DELIVERY": "قيد التوصيل",
@@ -60,6 +69,28 @@
     "ACCEPTED_PARTIAL": "مقبول جزئيًا",
     "REJECTED": "مرفوض"
   },
+  "payment_method": {
+    "CARD": "بطاقة",
+    "WALLET": "محفظة"
+  },
+  "myfatoorah_status": {
+    "SUCCESS": "مدفوع",
+    "PENDING": "قيد الانتظار",
+    "FAILED": "فشل",
+    "EXPIRED": "منتهي الصلاحية"
+  },
+  "payment": {
+    "method": "طريقة الدفع",
+    "status": "حالة ماي فاتورة",
+    "invoice_id": "رقم فاتورة ماي فاتورة",
+    "payment_id": "رقم دفعة ماي فاتورة",
+    "amount": "مبلغ ماي فاتورة",
+    "amount_hint": "بعملة حساب ماي فاتورة، وقد تختلف عن عملة الطلب.",
+    "copy_invoice_id": "نسخ رقم الفاتورة",
+    "copy_payment_id": "نسخ رقم الدفعة",
+    "copied": "تم النسخ",
+    "copy_failed": "تعذّر النسخ"
+  },
   "order_detail": {
     "title": "الطلب <number>{{number}}</number>",
     "description": "تفاصيل حية. قد تختلف عن الصف الذي فتحها.",
@@ -71,6 +102,7 @@
       "customer": "العميل",
       "store": "المتجر والمنتج",
       "money": "المبالغ",
+      "payment": "الدفع",
       "refund": "الاسترداد",
       "history": "السجل"
     },
@@ -137,16 +169,9 @@
       "store_profit": "ربح المتجر",
       "tax": "الضريبة",
       "platform_profit": "ربح المنصة",
+      "shipping": "الشحن",
       "order_value": "قيمة الطلبات",
       "orders": "الطلبات"
-    },
-    "export": {
-      "button": "تصدير",
-      "xlsx": "Excel (.xlsx)",
-      "pdf": "PDF",
-      "busy": "جارٍ تجهيز الملف…",
-      "started": "بدأ التنزيل.",
-      "failed": "فشل التصدير."
     },
     "empty": {
       "no_data_title": "لا توجد طلبات مدفوعة في هذا النطاق",
@@ -233,7 +258,8 @@
       "status": "الحالة",
       "status_date": "الحالة منذ",
       "total": "الإجمالي",
-      "created": "أُنشئ"
+      "created": "أُنشئ",
+      "paid": "دُفع"
     },
     "empty": {
       "no_data_title": "لا توجد طلبات في هذا النطاق",

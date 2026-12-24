@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ColumnDef } from '@tanstack/react-table'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { financialBucketFor } from '@/features/reports/financial-report-status'
+import { paymentColumns } from '@/features/reports/payment.columns'
 import { DateCell, OrderNumberCell, TruncatedTextCell } from '@/features/reports/report-cells'
 import { format } from '@/lib/format'
 import type { FinancialReportRow } from '@/types/api'
@@ -66,6 +67,7 @@ export function useFinancialReportColumns(): ColumnDef<FinancialReportRow>[] {
           )
         },
       },
+      ...paymentColumns<FinancialReportRow>(t),
     ]
   }, [t])
 }

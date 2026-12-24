@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { getRouteApi } from '@tanstack/react-router'
-import type { OrdersReportParams } from '@/features/reports/reports.api'
+import type { OrdersReportFilters } from '@/features/reports/reports.api'
 import { useOrdersReportQuery } from '@/features/reports/reports.queries'
 import { OrdersGroupFilter } from '@/features/reports/orders-group-filter'
 import { useOrdersReportColumns } from '@/features/reports/orders-report.columns'
 import { OrderDetailSheet } from '@/features/reports/order-detail-sheet'
 import { DataTable } from '@/components/data-table/data-table'
+import { ReportExport } from '@/features/reports/report-export'
 import { PageHeader } from '@/components/shared/page-header'
 import { ResolvedRangeLabel } from '@/components/shared/resolved-range-label'
 import { ReportDateRangeFilter } from '@/components/shared/report-date-range-filter'
@@ -30,14 +31,12 @@ export function OrdersReportPage() {
   const rangeError = rangeValidationError(search.startDate, search.endDate)
   const range = rangeParamsFor(search.startDate, search.endDate)
 
-  const queryParams: OrdersReportParams = {
-    ...range,
-    group: search.group,
-    page: pagination.pageIndex + 1,
-    limit: pagination.pageSize,
-  }
+  const filters: OrdersReportFilters = { ...range, group: search.group }
 
-  const { data, isLoading, isError, refetch } = useOrdersReportQuery(queryParams, !rangeError)
+  const { data, isLoading, isError, isPlaceholderData, refetch } = useOrdersReportQuery(
+    { ...filters, page: pagination.pageIndex + 1, limit: pagination.pageSize },
+    !rangeError,
+  )
   const response = isError || rangeError ? undefined : data
 
   const hasActiveFilters = search.group !== undefined || search.startDate !== undefined
@@ -67,6 +66,14 @@ export function OrdersReportPage() {
             fallback={t('reports:orders.description')}
           />
         }
+        actions={
+          <ReportExport
+            report="orders"
+            filters={filters}
+            resolvedWindow={isPlaceholderData ? undefined : response?.meta.dateRange}
+            disabled={!!rangeError}
+          />
+        }
       />
 
       <TableFiltersShell
@@ -93,6 +100,7 @@ export function OrdersReportPage() {
             data={rows}
             {...tableProps}
             pageSizeOptions={REPORT_PAGE_SIZES}
+            pinFirstColumn
             getRowId={(row) => row.orderId}
             rowLabel={(row) => row.orderNumber}
             onRowClick={(row) => setParam('order', row.orderId)}

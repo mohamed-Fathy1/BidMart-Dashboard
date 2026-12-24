@@ -152,6 +152,9 @@ interface DataTableProps<TData, TValue> {
   rowSelection?: RowSelectionState
   onRowSelectionChange?: OnChangeFn<RowSelectionState>
 
+  /** Keeps the first data column in view while a wide table scrolls. Ignored with `enableSelection`. */
+  pinFirstColumn?: boolean
+
   /** Adds a sticky kebab-menu column on the inline-end edge. */
   actions?: (row: TData) => RowActionItem<TData>[]
 
@@ -209,6 +212,7 @@ export function DataTable<TData, TValue>({
   enableSelection = false,
   rowSelection,
   onRowSelectionChange,
+  pinFirstColumn = false,
   actions,
   rowLabel,
   getRowId,
@@ -224,7 +228,8 @@ export function DataTable<TData, TValue>({
 
   const hasSelect = enableSelection
   const hasActions = !!actions
-  const hasStickyColumns = hasSelect || hasActions
+  const hasPinnedFirst = pinFirstColumn && !hasSelect
+  const hasStickyColumns = hasSelect || hasActions || hasPinnedFirst
 
   /* ---------- build column array with injected select / actions ---------- */
 
@@ -299,6 +304,8 @@ export function DataTable<TData, TValue>({
     ...(getRowId ? { getRowId } : {}),
   })
 
+  const pinnedFirstId = hasPinnedFirst ? table.getAllLeafColumns()[0]?.id : undefined
+
   /* ---------- sticky helpers ---------- */
   /*
    * position:sticky on <td> requires border-collapse:separate (CSS spec).
@@ -306,12 +313,12 @@ export function DataTable<TData, TValue>({
    * When sticky columns are active we switch to border-separate + border-spacing-0
    * and move row borders from <tr> to each <td>/<th>.
    *
-   * Sticky columns get an inner-edge border (border-e for select, border-s for
-   * actions) to visually separate fixed from scrollable content.
+   * Sticky columns get an inner-edge border (border-e for select and the pinned
+   * first column, border-s for actions) to visually separate fixed from scrollable content.
    */
 
   function getHeadSticky(id: string) {
-    if (hasSelect && id === 'select')
+    if ((hasSelect && id === 'select') || id === pinnedFirstId)
       return 'sticky start-0 z-[2] bg-card border-e border-border'
     if (hasActions && id === 'actions')
       return 'sticky end-0 z-[2] bg-card border-s border-border'
@@ -319,11 +326,11 @@ export function DataTable<TData, TValue>({
   }
 
   function getCellSticky(id: string, isSelected: boolean) {
-    const isSticky =
-      (id === 'select' && hasSelect) || (id === 'actions' && hasActions)
-    if (!isSticky) return undefined
+    const isStart = (id === 'select' && hasSelect) || id === pinnedFirstId
+    const isEnd = id === 'actions' && hasActions
+    if (!isStart && !isEnd) return undefined
 
-    const edge = id === 'select' ? 'start-0 border-e border-border' : 'end-0 border-s border-border'
+    const edge = isStart ? 'start-0 border-e border-border' : 'end-0 border-s border-border'
     return cn(
       'sticky z-[1]',
       edge,

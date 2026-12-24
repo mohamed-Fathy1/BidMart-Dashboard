@@ -8,7 +8,7 @@ import { ReportDateRangeFilter } from '@/components/shared/report-date-range-fil
 import { SearchInput } from '@/components/shared/search-input'
 import { TableFiltersShell } from '@/components/shared/table-filters-shell'
 import { FINANCIAL_REPORT_STATUSES } from '@/features/reports/financial-report-status'
-import { FinancialReportExport } from '@/features/reports/financial-report-export'
+import { ReportExport } from '@/features/reports/report-export'
 import { FinancialReportTotals } from '@/features/reports/financial-report-totals'
 import { useFinancialReportColumns } from '@/features/reports/financial-report.columns'
 import { OrderDetailSheet } from '@/features/reports/order-detail-sheet'
@@ -87,7 +87,8 @@ export function FinancialReportPage() {
           />
         }
         actions={
-          <FinancialReportExport
+          <ReportExport
+            report="financial"
             filters={filters}
             resolvedWindow={isPlaceholderData ? undefined : response?.meta.dateRange}
             disabled={!!rangeError}
@@ -130,6 +131,7 @@ export function FinancialReportPage() {
           data={rows}
           {...tableProps}
           pageSizeOptions={REPORT_PAGE_SIZES}
+          pinFirstColumn
           getRowId={(row) => row.orderId}
           rowLabel={(row) => row.orderNumber}
           onRowClick={(row) => setParam('order', row.orderId)}
