@@ -9,6 +9,15 @@
   "errors": {
     "REPORT_EXPORT_TOO_LARGE": "This export is too large. Narrow the filters and try again."
   },
+  "export": {
+    "button": "Export",
+    "xlsx": "Excel (.xlsx)",
+    "pdf": "PDF",
+    "pdf_hint": "For Arabic text, use Excel.",
+    "busy": "Preparing file…",
+    "started": "Download started.",
+    "failed": "Export failed."
+  },
   "financial_bucket": {
     "COMPLETED": "Completed",
     "IN_DELIVERY": "In delivery",
@@ -60,6 +69,28 @@
     "ACCEPTED_PARTIAL": "Accepted in part",
     "REJECTED": "Rejected"
   },
+  "payment_method": {
+    "CARD": "Card",
+    "WALLET": "Wallet"
+  },
+  "myfatoorah_status": {
+    "SUCCESS": "Paid",
+    "PENDING": "Pending",
+    "FAILED": "Failed",
+    "EXPIRED": "Expired"
+  },
+  "payment": {
+    "method": "Payment method",
+    "status": "MyFatoorah status",
+    "invoice_id": "MyFatoorah invoice ID",
+    "payment_id": "MyFatoorah payment ID",
+    "amount": "MyFatoorah amount",
+    "amount_hint": "In the MyFatoorah account currency, which can differ from the order currency.",
+    "copy_invoice_id": "Copy invoice ID",
+    "copy_payment_id": "Copy payment ID",
+    "copied": "Copied",
+    "copy_failed": "Could not copy"
+  },
   "order_detail": {
     "title": "Order <number>{{number}}</number>",
     "description": "Live detail. It can differ from the row that opened it.",
@@ -71,6 +102,7 @@
       "customer": "Customer",
       "store": "Store and product",
       "money": "Money",
+      "payment": "Payment",
       "refund": "Refund",
       "history": "History"
     },
@@ -129,16 +161,9 @@
       "store_profit": "Store profit",
       "tax": "Tax",
       "platform_profit": "Platform profit",
+      "shipping": "Shipping",
       "order_value": "Order value",
       "orders": "Orders"
-    },
-    "export": {
-      "button": "Export",
-      "xlsx": "Excel (.xlsx)",
-      "pdf": "PDF",
-      "busy": "Preparing file…",
-      "started": "Download started.",
-      "failed": "Export failed."
     },
     "empty": {
       "no_data_title": "No paid orders in this range",
@@ -209,7 +234,8 @@
       "status": "Status",
       "status_date": "Status since",
       "total": "Total",
-      "created": "Created"
+      "created": "Created",
+      "paid": "Paid"
     },
     "empty": {
       "no_data_title": "No orders in this range",

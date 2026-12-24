@@ -16,8 +16,9 @@ import { useRatingsReviewsQuery, useRatingsSellersQuery } from '@/features/repor
 import { useCategoriesQuery } from '@/features/categories/categories.queries'
 import { useRatingsReviewsColumns } from '@/features/reports/ratings-reviews.columns'
 import { useRatingsSellersColumns } from '@/features/reports/ratings-sellers.columns'
+import { ReportExport } from '@/features/reports/report-export'
 import { RatingsSummary } from '@/features/reports/ratings-summary'
-import type { RatingsReviewsParams, RatingsSellersParams } from '@/features/reports/reports.api'
+import type { RatingsReviewsFilters, RatingsSellersFilters } from '@/features/reports/reports.api'
 import {
   RATINGS_TABS,
   REPORT_DEFAULT_LIMIT,
@@ -43,28 +44,26 @@ export function RatingsReportPage() {
   const rangeError = rangeValidationError(search.startDate, search.endDate)
   const range = rangeParamsFor(search.startDate, search.endDate)
 
-  const reviewsParams: RatingsReviewsParams = {
+  const paging = { page: pagination.pageIndex + 1, limit: pagination.pageSize }
+
+  const reviewsFilters: RatingsReviewsFilters = {
     ...range,
     sellerName: search.sellerName,
     rating: search.rating,
     categoryId: search.categoryId,
-    page: pagination.pageIndex + 1,
-    limit: pagination.pageSize,
   }
 
-  const sellersParams: RatingsSellersParams = {
+  const sellersFilters: RatingsSellersFilters = {
     ...range,
     sellerName: search.sellerName,
-    page: pagination.pageIndex + 1,
-    limit: pagination.pageSize,
   }
 
   const reviewsQuery = useRatingsReviewsQuery(
-    reviewsParams,
+    { ...reviewsFilters, ...paging },
     search.tab === 'reviews' && !rangeError,
   )
   const sellersQuery = useRatingsSellersQuery(
-    sellersParams,
+    { ...sellersFilters, ...paging },
     search.tab === 'sellers' && !rangeError,
   )
   const reviewsResponse = reviewsQuery.isError || rangeError ? undefined : reviewsQuery.data
@@ -136,6 +135,27 @@ export function RatingsReportPage() {
             range={activeMeta?.dateRange}
             fallback={t('reports:ratings.description')}
           />
+        }
+        actions={
+          search.tab === 'reviews' ? (
+            <ReportExport
+              report="ratingsReviews"
+              filters={reviewsFilters}
+              resolvedWindow={
+                reviewsQuery.isPlaceholderData ? undefined : reviewsResponse?.meta.dateRange
+              }
+              disabled={!!rangeError}
+            />
+          ) : (
+            <ReportExport
+              report="ratingsSellers"
+              filters={sellersFilters}
+              resolvedWindow={
+                sellersQuery.isPlaceholderData ? undefined : sellersResponse?.meta.dateRange
+              }
+              disabled={!!rangeError}
+            />
+          )
         }
       />
 

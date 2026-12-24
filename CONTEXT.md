@@ -27,3 +27,7 @@ these senses. Add a term when a screen introduces one; never redefine one in a c
   full name or username.
 - **Watch minutes**: an estimate summed over finalised show analytics only.
 - **Top show**: the show with the highest sales in the window, then views, then most recent.
+- **MyFatoorah amount**: what MyFatoorah settled, in the currency of the MyFatoorah account. It can
+  differ from the order's currency, so it is never shown with the order's currency code.
+- **MyFatoorah status**: our record of the card payment, not of the order. A cancelled or refunded
+  order can still read Paid, because refunds go to the buyer's wallet.

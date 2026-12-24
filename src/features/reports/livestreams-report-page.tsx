@@ -1,10 +1,11 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { LivestreamReportRow } from '@/types/api'
-import type { LivestreamsReportParams } from '@/features/reports/reports.api'
+import type { LivestreamsReportFilters } from '@/features/reports/reports.api'
 import { useUrlListState } from '@/lib/use-url-list-state'
 import { useListPageData } from '@/lib/use-list-page-data'
 import { rangeParamsFor, rangeValidationError } from '@/lib/report-range'
+import { ReportExport } from '@/features/reports/report-export'
 import { PageHeader } from '@/components/shared/page-header'
 import { TableFiltersShell } from '@/components/shared/table-filters-shell'
 import { ResolvedRangeLabel } from '@/components/shared/resolved-range-label'
@@ -47,15 +48,10 @@ export function LivestreamsReportPage() {
   const rangeError = rangeValidationError(search.startDate, search.endDate)
   const range = rangeParamsFor(search.startDate, search.endDate)
 
-  const queryParams: LivestreamsReportParams = {
-    ...range,
-    sortBy: search.sortBy,
-    page: pagination.pageIndex + 1,
-    limit: pagination.pageSize,
-  }
+  const filters: LivestreamsReportFilters = { ...range, sortBy: search.sortBy }
 
-  const { data, isLoading, isError, refetch } = useLivestreamsReportQuery(
-    queryParams,
+  const { data, isLoading, isError, isPlaceholderData, refetch } = useLivestreamsReportQuery(
+    { ...filters, page: pagination.pageIndex + 1, limit: pagination.pageSize },
     !rangeError,
   )
   const response = isError || rangeError ? undefined : data
@@ -82,6 +78,14 @@ export function LivestreamsReportPage() {
           <ResolvedRangeLabel
             range={response?.meta.dateRange}
             fallback={t('reports:livestreams.description')}
+          />
+        }
+        actions={
+          <ReportExport
+            report="livestreams"
+            filters={filters}
+            resolvedWindow={isPlaceholderData ? undefined : response?.meta.dateRange}
+            disabled={!!rangeError}
           />
         }
       />

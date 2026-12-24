@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
-import type { ShipmentStatus, ShippingCaseStatus } from '@/types/api'
+import type { MyFatoorahStatus, ShipmentStatus, ShippingCaseStatus } from '@/types/api'
 
 type AccountStatus = 'active' | 'suspended' | 'banned' | 'pending_verification' | 'deleted'
 type SellerStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED'
@@ -168,6 +168,12 @@ interface ShippingCaseBadgeProps {
   className?: string
 }
 
+interface MyFatoorahBadgeProps {
+  type: 'myFatoorah'
+  status: MyFatoorahStatus
+  className?: string
+}
+
 type StatusBadgeProps =
   | AccountBadgeProps
   | SellerBadgeProps
@@ -188,6 +194,7 @@ type StatusBadgeProps =
   | OrderStatusBadgeProps
   | ShipmentBadgeProps
   | ShippingCaseBadgeProps
+  | MyFatoorahBadgeProps
 
 interface StatusStyle {
   badge: string
@@ -343,6 +350,13 @@ const shippingCaseStyles: Record<ShippingCaseStatus, StatusStyle> = {
   RESOLVED: neutral,
 }
 
+const myFatoorahStyles: Record<MyFatoorahStatus, StatusStyle> = {
+  SUCCESS: positive,
+  PENDING: warning,
+  FAILED:  danger,
+  EXPIRED: neutral,
+}
+
 const fallbackStyle: StatusStyle = neutral
 
 function getStyle(status: string, type: StatusBadgeProps['type']): StatusStyle {
@@ -383,6 +397,8 @@ function getStyle(status: string, type: StatusBadgeProps['type']): StatusStyle {
       return shipmentStyles[status as ShipmentStatus] ?? fallbackStyle
     case 'shippingCase':
       return shippingCaseStyles[status as ShippingCaseStatus] ?? fallbackStyle
+    case 'myFatoorah':
+      return myFatoorahStyles[status as MyFatoorahStatus] ?? fallbackStyle
     case 'account':
     default:
       return accountStyles[status as AccountStatus] ?? fallbackStyle
@@ -433,6 +449,9 @@ function getI18nKey(status: string, type: StatusBadgeProps['type']): string {
   }
   if (type === 'shippingCase') {
     return `shipping:case_status.${status}`
+  }
+  if (type === 'myFatoorah') {
+    return `reports:myfatoorah_status.${status}`
   }
   return `components:status.${status}`
 }

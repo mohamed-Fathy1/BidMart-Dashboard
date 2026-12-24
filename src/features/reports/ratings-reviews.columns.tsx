@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import type { RatingsReviewRow } from '@/types/api'
 import { format } from '@/lib/format'
 import { localizedPair } from '@/lib/localized-name'
-import { DateCell, TruncatedTextCell } from '@/features/reports/report-cells'
+import { DateCell, EmptyCell, TruncatedTextCell } from '@/features/reports/report-cells'
 
 export function useRatingsReviewsColumns(): ColumnDef<RatingsReviewRow>[] {
   const { t, i18n } = useTranslation()
@@ -42,9 +42,7 @@ export function useRatingsReviewsColumns(): ColumnDef<RatingsReviewRow>[] {
         header: t('reports:ratings.columns.product'),
         cell: ({ row }) => {
           const title = row.original.productTitle
-          if (!title) {
-            return <span className="text-sm text-muted-foreground">{t('reports:common.none')}</span>
-          }
+          if (!title) return <EmptyCell />
           return <TruncatedTextCell text={title} className="max-w-56" />
         },
       },
@@ -54,9 +52,7 @@ export function useRatingsReviewsColumns(): ColumnDef<RatingsReviewRow>[] {
         cell: ({ row }) => {
           const { categoryNameEn, categoryNameAr } = row.original
           const label = localizedPair(categoryNameEn, categoryNameAr, i18n)
-          if (!label) {
-            return <span className="text-sm text-muted-foreground">{t('reports:common.none')}</span>
-          }
+          if (!label) return <EmptyCell />
           return <TruncatedTextCell text={label} className="max-w-40" />
         },
       },
@@ -81,9 +77,7 @@ export function useRatingsReviewsColumns(): ColumnDef<RatingsReviewRow>[] {
         header: t('reports:ratings.columns.review'),
         cell: ({ row }) => {
           const review = row.original.review
-          if (!review) {
-            return <span className="text-sm text-muted-foreground">{t('reports:common.none')}</span>
-          }
+          if (!review) return <EmptyCell />
           return <TruncatedTextCell text={review} className="max-w-60" />
         },
       },

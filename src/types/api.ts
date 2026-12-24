@@ -919,6 +919,27 @@ export type OrderRefundStatus =
   | "ACCEPTED_PARTIAL"
   | "REJECTED";
 
+export type OrderPaymentMethod = "CARD" | "WALLET";
+
+export type MyFatoorahStatus = "SUCCESS" | "PENDING" | "FAILED" | "EXPIRED";
+
+/**
+ * How an order was paid and the MyFatoorah payment behind it. The MyFatoorah
+ * fields are null for wallet-paid orders, orders that never reached MyFatoorah,
+ * and some older card orders.
+ */
+export interface OrderPaymentFields {
+  /** Null while unpaid. */
+  paymentMethod: OrderPaymentMethod | null;
+  myFatoorahInvoiceId: string | null;
+  /** 20 digits with a leading zero. Never convert it to a number. */
+  myFatoorahPaymentId: string | null;
+  /** Stays `SUCCESS` after a cancellation or refund, which goes to the wallet. */
+  myFatoorahStatus: MyFatoorahStatus | null;
+  /** In the MyFatoorah account's currency, which can differ from `currencyCode`. */
+  myFatoorahAmount: number | null;
+}
+
 /** Paging plus the window the server resolved. Every report list carries this. */
 export interface ReportMeta extends PaginationMeta {
   dateRange: ReportDateRange;
@@ -928,6 +949,8 @@ export interface FinancialReportTotals {
   totalStoreProfit: number;
   totalTaxCollected: number;
   totalPlatformProfit: number;
+  totalShippingFee: number;
+  /** Store profit + tax + platform profit + shipping. */
   totalOrderValue: number;
   /** Row count of the whole filtered set; equals `meta.total`. */
   totalCompletedOrders: number;
@@ -938,7 +961,7 @@ export interface FinancialReportMeta extends ReportMeta {
   totals: FinancialReportTotals;
 }
 
-export interface FinancialReportRow {
+export interface FinancialReportRow extends OrderPaymentFields {
   orderId: string;
   orderNumber: string;
   orderDate: string;
@@ -1011,7 +1034,7 @@ export interface OrdersReportMeta extends ReportMeta {
   summary: OrdersReportSummary;
 }
 
-export interface OrderReportRow {
+export interface OrderReportRow extends OrderPaymentFields {
   orderId: string;
   orderNumber: string;
   buyerName: string;
@@ -1025,6 +1048,8 @@ export interface OrderReportRow {
   total: number;
   currencyCode: string;
   createdAt: string;
+  /** Null while unpaid. */
+  paidAt: string | null;
 }
 
 export interface LivestreamTopShow {
@@ -1115,7 +1140,7 @@ export interface OrderHistoryEntry {
   at: string;
 }
 
-export interface OrderDrilldown {
+export interface OrderDrilldown extends OrderPaymentFields {
   orderId: string;
   orderNumber: string;
   status: OrderStatus;

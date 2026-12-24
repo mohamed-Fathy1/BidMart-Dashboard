@@ -1,7 +1,5 @@
-import { useMutation } from '@tanstack/react-query'
 import { Download, Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -10,17 +8,18 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import {
-  exportFinancialReport,
-  type ExportedFile,
-  type FinancialExportFormat,
-  type FinancialReportFilters,
+  exportReport,
+  type ReportExportFilters,
+  type ReportExportFormat,
+  type ReportExportKind,
 } from '@/features/reports/reports.api'
 import type { ReportDateRange } from '@/types/api'
-import type { ApiRejection } from '@/lib/axios'
 import { saveBlob } from '@/lib/download'
+import { useResourceMutation } from '@/lib/use-resource-mutation'
 
-interface FinancialReportExportProps {
-  filters: FinancialReportFilters
+interface ReportExportProps<K extends ReportExportKind> {
+  report: K
+  filters: ReportExportFilters[K]
   resolvedWindow: ReportDateRange | undefined
   disabled?: boolean
 }
@@ -30,25 +29,23 @@ interface FinancialReportExportProps {
  * empty table. The server refuses above 10,000 rows with
  * `REPORT_EXPORT_TOO_LARGE`, which gets its own message.
  */
-export function FinancialReportExport({
+export function ReportExport<K extends ReportExportKind>({
+  report,
   filters,
   resolvedWindow,
   disabled = false,
-}: FinancialReportExportProps) {
+}: ReportExportProps<K>) {
   const { t } = useTranslation()
 
-  const exportMutation = useMutation<ExportedFile, ApiRejection, FinancialExportFormat>({
-    mutationFn: (format) => exportFinancialReport(filters, format, resolvedWindow),
-    onSuccess: ({ blob, filename }) => {
-      saveBlob(blob, filename)
-      toast.success(t('reports:financial.export.started'))
-    },
-    onError: (error) =>
-      toast.error(
-        error.code === 'REPORT_EXPORT_TOO_LARGE'
-          ? t('reports:errors.REPORT_EXPORT_TOO_LARGE')
-          : t('reports:financial.export.failed'),
-      ),
+  const exportMutation = useResourceMutation({
+    mutationFn: (format: ReportExportFormat) =>
+      exportReport(report, filters, format, resolvedWindow),
+    successKey: 'reports:export.started',
+    errorKey: 'reports:export.failed',
+    errorKeyByCode: { REPORT_EXPORT_TOO_LARGE: 'reports:errors.REPORT_EXPORT_TOO_LARGE' },
+    // The axios interceptor already toasts a missing permission.
+    silentCodes: ['FORBIDDEN'],
+    onSuccess: ({ blob, filename }) => saveBlob(blob, filename),
   })
 
   const isExporting = exportMutation.isPending
@@ -62,15 +59,18 @@ export function FinancialReportExport({
           ) : (
             <Download className="size-4" />
           )}
-          {isExporting ? t('reports:financial.export.busy') : t('reports:financial.export.button')}
+          {isExporting ? t('reports:export.busy') : t('reports:export.button')}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={() => exportMutation.mutate('xlsx')}>
-          {t('reports:financial.export.xlsx')}
+          {t('reports:export.xlsx')}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => exportMutation.mutate('pdf')}>
-          {t('reports:financial.export.pdf')}
+          <span className="flex flex-col">
+            {t('reports:export.pdf')}
+            <span className="text-xs text-muted-foreground">{t('reports:export.pdf_hint')}</span>
+          </span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

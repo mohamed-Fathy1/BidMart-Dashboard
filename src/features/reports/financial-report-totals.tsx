@@ -30,6 +30,11 @@ export function FinancialReportTotals({ totals }: FinancialReportTotalsProps) {
       value: format.currency(totals.totalPlatformProfit),
     },
     {
+      key: 'shipping',
+      label: t('reports:financial.totals.shipping'),
+      value: format.currency(totals.totalShippingFee),
+    },
+    {
       key: 'order_value',
       label: t('reports:financial.totals.order_value'),
       value: format.currency(totals.totalOrderValue),
