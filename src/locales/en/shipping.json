@@ -1,7 +1,7 @@
 {
   "status": {
-    "OPEN": "Open",
-    "CREATION_FAILED": "Creation Failed",
+    "OPEN": "Processing",
+    "CREATION_FAILED": "Shipment Failed",
     "READY_TO_SHIP": "Ready to Ship",
     "SHIPPED": "Shipped",
     "OUT_FOR_DELIVERY": "Out for Delivery",

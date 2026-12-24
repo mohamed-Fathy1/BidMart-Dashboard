@@ -1,19 +1,22 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import {
+  AlertTriangle,
   CheckCircle2,
   CircleDot,
-  Copy,
   CreditCard,
+  MapPin,
   Package,
+  PackageCheck,
+  PackageX,
   RotateCcw,
+  ShieldAlert,
   Truck,
   Undo2,
   XCircle,
   type LucideIcon,
 } from 'lucide-react'
-import { toast } from 'sonner'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -40,29 +43,37 @@ import {
 } from '@/features/reports/reports.queries'
 import {
   MyFatoorahAmountValue,
-  MyFatoorahIdValue,
   MyFatoorahStatusValue,
   PaymentMethodValue,
 } from '@/features/reports/payment-values'
+import { CopyableId, SheetSection } from '@/features/reports/order-sheet-parts'
+import { OrderShipmentSection } from '@/features/reports/order-shipment-section'
 import type { OrderDrilldown, OrderHistoryStep } from '@/types/api'
 
 interface OrderDetailSheetProps {
   orderId: string | undefined
   onClose: () => void
+  /** Shows another order in the same sheet. */
+  onOpenOrder: (orderId: string) => void
 }
 
 const HISTORY_STEP_META: Record<OrderHistoryStep, { icon: LucideIcon; tone: TimelineTone }> = {
   CREATED:         { icon: CircleDot, tone: 'neutral' },
   PAID:            { icon: CreditCard, tone: 'positive' },
   PROCESSING:      { icon: Package, tone: 'info' },
+  READY_TO_SHIP:   { icon: PackageCheck, tone: 'info' },
   SHIPPED:         { icon: Truck, tone: 'info' },
+  OUT_FOR_DELIVERY: { icon: MapPin, tone: 'info' },
+  HELD_AT_CUSTOMS: { icon: ShieldAlert, tone: 'warning' },
+  DELIVERY_FAILED: { icon: AlertTriangle, tone: 'danger' },
   DELIVERED:       { icon: CheckCircle2, tone: 'positive' },
+  RETURNED_TO_SELLER: { icon: PackageX, tone: 'warning' },
   CANCELLED:       { icon: XCircle, tone: 'danger' },
   REFUND_REQUESTED: { icon: RotateCcw, tone: 'warning' },
   REFUNDED:        { icon: Undo2, tone: 'accent' },
 }
 
-export function OrderDetailSheet({ orderId, onClose }: OrderDetailSheetProps) {
+export function OrderDetailSheet({ orderId, onClose, onOpenOrder }: OrderDetailSheetProps) {
   const { t } = useTranslation()
   const { data, isPending, error, refetch } = useOrderDrilldownQuery(orderId)
 
@@ -173,9 +184,18 @@ export function OrderDetailSheet({ orderId, onClose }: OrderDetailSheetProps) {
                     )
                   }
                 />
+                {data.cancelReason && (
+                  <DetailField
+                    className="col-span-3"
+                    label={t('reports:order_detail.fields.cancel_reason')}
+                    value={t(`reports:cancel_reason.${data.cancelReason}`, {
+                      defaultValue: data.cancelReason,
+                    })}
+                  />
+                )}
               </dl>
             </SheetHeader>
-            <OrderDetailSheetBody data={data} />
+            <OrderDetailSheetBody data={data} onOpenOrder={onOpenOrder} />
           </>
         ) : null}
       </SheetContent>
@@ -185,9 +205,10 @@ export function OrderDetailSheet({ orderId, onClose }: OrderDetailSheetProps) {
 
 interface OrderDetailSheetBodyProps {
   data: OrderDrilldown
+  onOpenOrder: (orderId: string) => void
 }
 
-function OrderDetailSheetBody({ data }: OrderDetailSheetBodyProps) {
+function OrderDetailSheetBody({ data, onOpenOrder }: OrderDetailSheetBodyProps) {
   const { t } = useTranslation()
   const money = (value: number) => format.currency(value, { currency: data.money.currencyCode })
   const [enforceOpen, setEnforceOpen] = useState(false)
@@ -203,7 +224,14 @@ function OrderDetailSheetBody({ data }: OrderDetailSheetBodyProps) {
       id: `${entry.step}-${index}`,
       icon: meta.icon,
       tone: meta.tone,
-      title: t(`reports:history_step.${entry.step}`, { defaultValue: entry.step }),
+      title: t(`reports:history_step.${entry.step}`, { defaultValue: entry.label }),
+      subtitle: (entry.by || entry.location) && (
+        <>
+          {entry.by && t(`reports:history_actor.${entry.by}`, { defaultValue: entry.by })}
+          {entry.by && entry.location && ' · '}
+          {entry.location && <bdi>{entry.location}</bdi>}
+        </>
+      ),
       at: entry.at,
     }
   })
@@ -355,6 +383,8 @@ function OrderDetailSheetBody({ data }: OrderDetailSheetBodyProps) {
         </SheetSection>
       )}
 
+      <OrderShipmentSection order={data} onOpenOrder={onOpenOrder} />
+
       <SheetSection title={t('reports:order_detail.sections.history')}>
         <Timeline items={historyItems} emptyLabel={t('reports:order_detail.history_empty')} />
       </SheetSection>
@@ -438,53 +468,6 @@ function OrderDetailSheetBody({ data }: OrderDetailSheetBodyProps) {
         </div>
       </SheetSection>
     </div>
-  )
-}
-
-interface SheetSectionProps {
-  title: string
-  action?: ReactNode
-  children: ReactNode
-}
-
-function SheetSection({ title, action, children }: SheetSectionProps) {
-  return (
-    <section className="px-6 py-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-        {action}
-      </div>
-      {children}
-    </section>
-  )
-}
-
-interface CopyableIdProps {
-  id: string | null
-  copyLabel: string
-}
-
-function CopyableId({ id, copyLabel }: CopyableIdProps) {
-  const { t } = useTranslation()
-
-  async function handleCopy(value: string) {
-    try {
-      await navigator.clipboard.writeText(value)
-      toast.success(t('reports:payment.copied'))
-    } catch {
-      toast.error(t('reports:payment.copy_failed'))
-    }
-  }
-
-  return (
-    <span className="flex items-center gap-1">
-      <MyFatoorahIdValue id={id} />
-      {id && (
-        <Button variant="ghost" size="icon-sm" aria-label={copyLabel} onClick={() => void handleCopy(id)}>
-          <Copy className="size-4" />
-        </Button>
-      )}
-    </span>
   )
 }
 

@@ -27,6 +27,10 @@ these senses. Add a term when a screen introduces one; never redefine one in a c
   full name or username.
 - **Watch minutes**: an estimate summed over finalised show analytics only.
 - **Top show**: the show with the highest sales in the window, then views, then most recent.
+- **Shipment status**: what the carrier last reported for a parcel. It can lag behind the order.
+- **Arrived**: Aramex reported the delivery, the buyer confirmed it, or the order completed
+  automatically. It can be true while the
+  shipment status still reads Shipped.
 - **MyFatoorah amount**: what MyFatoorah settled, in the currency of the MyFatoorah account. It can
   differ from the order's currency, so it is never shown with the order's currency code.
 - **MyFatoorah status**: our record of the card payment, not of the order. A cancelled or refunded

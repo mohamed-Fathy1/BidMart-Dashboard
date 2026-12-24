@@ -2,10 +2,10 @@ import type { ColumnDef } from '@tanstack/react-table'
 import type { TFunction } from 'i18next'
 import {
   MyFatoorahAmountValue,
-  MyFatoorahIdValue,
   MyFatoorahStatusValue,
   PaymentMethodValue,
 } from '@/features/reports/payment-values'
+import { IdValue } from '@/features/reports/report-cells'
 import type { OrderPaymentFields } from '@/types/api'
 
 /** The payment columns the Financial and Orders reports share. */
@@ -24,12 +24,12 @@ export function paymentColumns<TRow extends OrderPaymentFields>(t: TFunction): C
     {
       id: 'myFatoorahInvoiceId',
       header: t('reports:payment.invoice_id'),
-      cell: ({ row }) => <MyFatoorahIdValue id={row.original.myFatoorahInvoiceId} />,
+      cell: ({ row }) => <IdValue id={row.original.myFatoorahInvoiceId} />,
     },
     {
       id: 'myFatoorahPaymentId',
       header: t('reports:payment.payment_id'),
-      cell: ({ row }) => <MyFatoorahIdValue id={row.original.myFatoorahPaymentId} />,
+      cell: ({ row }) => <IdValue id={row.original.myFatoorahPaymentId} />,
     },
     {
       id: 'myFatoorahAmount',

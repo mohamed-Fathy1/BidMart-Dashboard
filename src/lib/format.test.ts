@@ -54,3 +54,9 @@ describe('format.currencyParts', () => {
     expect(format.currencyParts(-800)).toEqual({ symbol: 'SAR', amount: '-800.00', symbolFirst: true })
   })
 })
+
+describe('format.wallTime', () => {
+  it('keeps the clock time as received', () => {
+    expect(format.wallTime('09:05')).toBe('09:05')
+  })
+})
