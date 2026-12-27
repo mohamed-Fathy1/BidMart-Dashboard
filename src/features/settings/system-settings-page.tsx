@@ -127,6 +127,11 @@ const schema = z.object({
   auction_payment_window_minutes: z
     .number({ message: 'settings:validation.min_positive' })
     .min(1, { message: 'settings:validation.min_positive' }),
+  auction_payment_grace_minutes: wholeNumber(0, 'settings:validation.whole_min_zero'),
+  buyer_unpaid_same_show_limit: wholeNumber(0, 'settings:validation.whole_min_zero'),
+  buyer_unpaid_multi_show_limit: wholeNumber(0, 'settings:validation.whole_min_zero'),
+  seller_cancel_same_show_limit: wholeNumber(0, 'settings:validation.whole_min_zero'),
+  seller_cancel_multi_show_limit: wholeNumber(0, 'settings:validation.whole_min_zero'),
   giveaway_claim_deadline_hours: z
     .number({ message: 'settings:validation.min_positive' })
     .min(1, { message: 'settings:validation.min_positive' }),
@@ -144,6 +149,13 @@ const schema = z.object({
 
 type SettingsForm = z.infer<typeof schema>
 
+const DEACTIVATION_LIMIT_FIELDS = [
+  'buyer_unpaid_same_show_limit',
+  'buyer_unpaid_multi_show_limit',
+  'seller_cancel_same_show_limit',
+  'seller_cancel_multi_show_limit',
+] as const satisfies ReadonlyArray<keyof SettingsForm>
+
 /** Numeric fields whose dirty value is sent as-is. */
 const NUMERIC_FIELDS = [
   'dollar_to_riyal_rate',
@@ -160,6 +172,8 @@ const NUMERIC_FIELDS = [
   'offer_payment_window_hours',
   'order_payment_window_minutes',
   'auction_payment_window_minutes',
+  'auction_payment_grace_minutes',
+  ...DEACTIVATION_LIMIT_FIELDS,
   'giveaway_claim_deadline_hours',
 ] as const satisfies ReadonlyArray<keyof SettingsForm & keyof SystemSettings>
 
@@ -201,6 +215,11 @@ function toDefaults(settings: SystemSettings): SettingsForm {
     offer_payment_window_hours: settings.offer_payment_window_hours,
     order_payment_window_minutes: settings.order_payment_window_minutes,
     auction_payment_window_minutes: settings.auction_payment_window_minutes,
+    auction_payment_grace_minutes: settings.auction_payment_grace_minutes,
+    buyer_unpaid_same_show_limit: settings.buyer_unpaid_same_show_limit,
+    buyer_unpaid_multi_show_limit: settings.buyer_unpaid_multi_show_limit,
+    seller_cancel_same_show_limit: settings.seller_cancel_same_show_limit,
+    seller_cancel_multi_show_limit: settings.seller_cancel_multi_show_limit,
     giveaway_claim_deadline_hours: settings.giveaway_claim_deadline_hours,
     phone_numbers: settings.phone_numbers.map((p) => ({ ...p })),
     whatsapp_numbers: settings.whatsapp_numbers.map((p) => ({ ...p })),
@@ -316,6 +335,11 @@ export function SystemSettingsPage() {
       offer_payment_window_hours: 1,
       order_payment_window_minutes: 1,
       auction_payment_window_minutes: 1,
+      auction_payment_grace_minutes: 0,
+      buyer_unpaid_same_show_limit: 0,
+      buyer_unpaid_multi_show_limit: 0,
+      seller_cancel_same_show_limit: 0,
+      seller_cancel_multi_show_limit: 0,
       giveaway_claim_deadline_hours: 1,
       phone_numbers: [],
       whatsapp_numbers: [],
@@ -336,6 +360,7 @@ export function SystemSettingsPage() {
 
   const phoneNumbers = watch('phone_numbers')
   const whatsappNumbers = watch('whatsapp_numbers')
+  const deactivationLimits = watch(DEACTIVATION_LIMIT_FIELDS)
   const shipmentWeight = watch('max_shipment_weight_kg')
   const weightBand = watch('standard_weight_band_kg')
   const shipmentExceedsBand =
@@ -597,6 +622,17 @@ export function SystemSettingsPage() {
               {...register('auction_payment_window_minutes', NUMBER_REGISTER)}
             />
             <NumberField
+              id="auction_payment_grace_minutes"
+              label={t('settings:system.fields.auction_payment_grace_minutes')}
+              hint={t('settings:system.fields.auction_payment_grace_minutes_hint')}
+              error={errors.auction_payment_grace_minutes?.message}
+              suffix={t('settings:system.units.minutes')}
+              step="1"
+              inputMode="numeric"
+              disabled={fieldsDisabled}
+              {...register('auction_payment_grace_minutes', NUMBER_REGISTER)}
+            />
+            <NumberField
               id="offer_payment_window_hours"
               label={t('settings:system.fields.offer_payment_window_hours')}
               hint={t('settings:system.fields.offer_payment_window_hours_hint')}
@@ -617,6 +653,35 @@ export function SystemSettingsPage() {
               disabled={fieldsDisabled}
               {...register('giveaway_claim_deadline_hours', NUMBER_REGISTER)}
             />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">
+            {t('settings:system.sections.auto_deactivation.title')}
+          </CardTitle>
+          <CardDescription>
+            {t('settings:system.sections.auto_deactivation.description')}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {DEACTIVATION_LIMIT_FIELDS.map((key, index) => (
+              <NumberField
+                key={key}
+                id={key}
+                label={t(`settings:system.fields.${key}`)}
+                hint={t(`settings:system.fields.${key}_hint`)}
+                error={errors[key]?.message}
+                suffix={deactivationLimits[index] === 0 ? t('settings:system.rule_off') : undefined}
+                step="1"
+                inputMode="numeric"
+                disabled={fieldsDisabled}
+                {...register(key, NUMBER_REGISTER)}
+              />
+            ))}
           </div>
         </CardContent>
       </Card>

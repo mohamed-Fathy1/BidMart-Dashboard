@@ -22,7 +22,7 @@
     "ban": "Ban User",
     "ban_success": "User has been banned",
     "suspend": "Suspend User",
-    "suspend_success": "User has been suspended",
+    "suspend_success": "User has been deactivated",
     "activate": "Activate User",
     "activate_success": "User has been activated",
     "delete": "Delete User",
@@ -34,7 +34,7 @@
   },
   "suspend_dialog": {
     "title": "Suspend {{name}}",
-    "description": "This will temporarily suspend the account for {{name}}. Provide a reason for the suspension."
+    "description": "{{name}} can still log in and view everything, but cannot do anything except contact the administration. An active live show ends immediately. The account shows as Deactivated. Provide a reason."
   },
   "delete_dialog": {
     "title": "Delete {{name}}",
@@ -42,7 +42,14 @@
   },
   "activate_dialog": {
     "title": "Activate {{name}}",
-    "description": "Reactivate the account for {{name}}, allowing them to log in again."
+    "description": "This reopens the account for {{name}} and restarts the automatic deactivation count from zero."
+  },
+  "deactivated_notice": {
+    "title": "This account is deactivated",
+    "user": "The user can log in and view everything, but can only contact the administration until the account is activated.",
+    "seller": "The seller cannot confirm, ship or cancel orders. If paid orders are waiting, the account must be activated so the seller can finish them.",
+    "store_blocked": "The store is also blocked. Unblock it as well, or the seller still cannot work.",
+    "no_permission": "You do not have permission to activate accounts. Ask an admin who does."
   },
   "errors": {
     "ban_failed": "Could not ban user",

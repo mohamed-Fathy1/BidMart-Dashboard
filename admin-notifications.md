@@ -297,6 +297,8 @@ Constraint: exactly one of `user_id` / `admin_id` must be set (XOR).
    | `SETTLEMENT_REQUESTED` | `SETTLEMENT` | `settlementId` | `GET /admin/settlements/:id` |
    | `CONTACT_MESSAGE_RECEIVED` | `SUPPORT` | `contactMessageId` | `GET /admin/support-tickets/:id` |
    | `ACCOUNT_DELETION_REQUESTED` | `USER` | `userId` | `GET /admin/users/:userId` |
+   | `BUYER_AUTO_DEACTIVATED` | `USER` | user id | `GET /admin/users/:userId` |
+   | `SELLER_AUTO_DEACTIVATED` | `SELLER` | store id | `GET /admin/providers/:storeId` |
    | `NEW_COMPLAINT` | `COMPLAINT` | `complaintId` | complaint detail |
    | `COMPLAINT_MESSAGE` | `COMPLAINT` | `complaintId` | complaint detail |
 

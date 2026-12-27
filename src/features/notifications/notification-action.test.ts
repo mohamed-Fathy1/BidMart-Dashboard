@@ -22,6 +22,15 @@ describe('resolveDeepLink', () => {
     ).toEqual({ to: '/shipping/cases', params: {}, search: { status: 'OPEN' } })
   })
 
+  it('opens the buyer profile and Seller Details for automatic deactivations', () => {
+    expect(
+      resolveDeepLink({ type: 'BUYER_AUTO_DEACTIVATED', action_type: 'USER', action_id: 'u-1' }),
+    ).toEqual({ to: '/users/$userId', params: { userId: 'u-1' } })
+    expect(
+      resolveDeepLink({ type: 'SELLER_AUTO_DEACTIVATED', action_type: 'SELLER', action_id: 's-1' }),
+    ).toEqual({ to: '/providers/$storeId', params: { storeId: 's-1' } })
+  })
+
   it('returns null for other notifications without a target', () => {
     expect(resolveDeepLink({ type: 'GENERAL', action_type: null, action_id: null })).toBeNull()
   })

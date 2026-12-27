@@ -1,7 +1,7 @@
 {
   "status": {
     "active": "نشط",
-    "suspended": "موقوف",
+    "suspended": "معطّل",
     "banned": "محظور",
     "pending_verification": "قيد التحقق",
     "deleted": "محذوف",

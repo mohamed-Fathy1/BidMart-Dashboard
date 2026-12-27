@@ -3,7 +3,6 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   AlertCircle,
-  AlertTriangle,
   CheckCircle2,
   ChevronDown,
   FileText,
@@ -21,6 +20,7 @@ import { format } from '@/lib/format'
 import { isMappableStatus } from '@/features/shipping/shipping.schema'
 import { PERMISSIONS, usePermission } from '@/lib/permissions'
 import { Can } from '@/components/permissions/can'
+import { Notice } from '@/components/shared/notice'
 import { PageHeader } from '@/components/shared/page-header'
 import { DetailCard } from '@/components/shared/detail-card'
 import { DetailField } from '@/components/shared/detail-field'
@@ -455,26 +455,6 @@ export function ShipmentDetailPage({ id }: ShipmentDetailPageProps) {
           setWeightOpen(false)
         }}
       />
-    </div>
-  )
-}
-
-interface NoticeProps {
-  title: string
-  children: string
-}
-
-function Notice({ title, children }: NoticeProps) {
-  return (
-    <div
-      role="status"
-      className="flex gap-3 rounded-xl bg-amber-50 px-4 py-3 text-amber-900 ring-1 ring-amber-200/70"
-    >
-      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
-      <div className="space-y-0.5">
-        <p className="text-sm font-medium">{title}</p>
-        <p className="text-xs">{children}</p>
-      </div>
     </div>
   )
 }

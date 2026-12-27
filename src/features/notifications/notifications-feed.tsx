@@ -170,7 +170,7 @@ function NotificationRow({ item, variant, onMarkRead, isMarking }: RowProps) {
         <p
           className={cn(
             'mt-1 text-xs leading-snug text-muted-foreground',
-            compact ? 'line-clamp-2' : 'line-clamp-3',
+            compact && 'line-clamp-2',
           )}
         >
           {body}

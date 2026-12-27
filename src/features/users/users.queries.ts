@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { providerKeys } from '@/features/providers/providers.queries'
 import { createResourceKeys } from '@/lib/query-keys'
 import { useResourceMutation } from '@/lib/use-resource-mutation'
 import {
@@ -40,7 +41,7 @@ export function useBanUserMutation() {
   return useResourceMutation({
     mutationFn: ({ userId, reason }: { userId: string; reason: string }) =>
       banUser(userId, reason),
-    invalidate: [userKeys.all],
+    invalidate: [userKeys.all, providerKeys.all],
     successKey: 'users:actions.ban_success',
     errorKey: 'users:errors.ban_failed',
   })
@@ -50,7 +51,7 @@ export function useSuspendUserMutation() {
   return useResourceMutation({
     mutationFn: ({ userId, reason }: { userId: string; reason: string }) =>
       suspendUser(userId, reason),
-    invalidate: [userKeys.all],
+    invalidate: [userKeys.all, providerKeys.all],
     successKey: 'users:actions.suspend_success',
     errorKey: 'users:errors.suspend_failed',
   })
@@ -59,7 +60,7 @@ export function useSuspendUserMutation() {
 export function useActivateUserMutation() {
   return useResourceMutation({
     mutationFn: (userId: string) => activateUser(userId),
-    invalidate: [userKeys.all],
+    invalidate: [userKeys.all, providerKeys.all],
     successKey: 'users:actions.activate_success',
     errorKey: 'users:errors.activate_failed',
   })

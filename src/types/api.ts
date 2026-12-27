@@ -615,6 +615,13 @@ export interface SystemSettings {
   handling_deadline_hours: number;
   order_payment_window_minutes: number;
   auction_payment_window_minutes: number;
+  /** Extra wait when the winner had already started a card payment. 0 = no wait. */
+  auction_payment_grace_minutes: number;
+  /** Automatic deactivation limits. 0 = rule off. */
+  buyer_unpaid_same_show_limit: number;
+  buyer_unpaid_multi_show_limit: number;
+  seller_cancel_same_show_limit: number;
+  seller_cancel_multi_show_limit: number;
   giveaway_claim_deadline_hours: number;
   social_media: SocialMediaLinks | null;
   updated_at?: string;
@@ -689,6 +696,8 @@ export type NotificationType =
   | "NEW_COMPLAINT"
   | "COMPLAINT_MESSAGE"
   | "ACCOUNT_DELETION_REQUESTED"
+  | "BUYER_AUTO_DEACTIVATED"
+  | "SELLER_AUTO_DEACTIVATED"
   | "GENERAL"
   | "SHIPMENT_CREATION_FAILED"
   | "SHIPMENT_HANDLING_OVERDUE"

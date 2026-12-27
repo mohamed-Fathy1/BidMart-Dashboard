@@ -35,3 +35,10 @@ these senses. Add a term when a screen introduces one; never redefine one in a c
   differ from the order's currency, so it is never shown with the order's currency code.
 - **MyFatoorah status**: our record of the card payment, not of the order. A cancelled or refunded
   order can still read Paid, because refunds go to the buyer's wallet.
+
+## Accounts
+
+- **Deactivated**: account status `suspended`. The user can log in and view everything but can only
+  contact the administration. The Suspend button or an automatic deactivation rule sets it, and
+  Activate clears it. Not the same as Banned, and separate from a store being blocked, which the
+  Providers pages show as Suspended.

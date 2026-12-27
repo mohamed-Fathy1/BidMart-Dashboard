@@ -11,6 +11,7 @@ import {
   PackageX,
   Clock,
   Undo2,
+  UserX,
   type LucideIcon,
 } from 'lucide-react'
 import type { NotificationType } from '@/types/api'
@@ -33,6 +34,9 @@ export function iconFor(type: NotificationType): LucideIcon {
       return MessageCircleWarning
     case 'ACCOUNT_DELETION_REQUESTED':
       return Trash2
+    case 'BUYER_AUTO_DEACTIVATED':
+    case 'SELLER_AUTO_DEACTIVATED':
+      return UserX
     case 'SHIPMENT_CREATION_FAILED':
       return Truck
     case 'SHIPMENT_HANDLING_OVERDUE':
@@ -57,6 +61,8 @@ export function tintFor(type: NotificationType): NotificationTint {
     case 'NEW_COMPLAINT':
       return 'alert'
     case 'ACCOUNT_DELETION_REQUESTED':
+    case 'BUYER_AUTO_DEACTIVATED':
+    case 'SELLER_AUTO_DEACTIVATED':
     case 'SHIPMENT_CREATION_FAILED':
     case 'SHIPMENT_RETURNED':
     case 'SHIPPING_CASE_OPENED':

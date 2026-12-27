@@ -26,6 +26,8 @@ import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { ReasonDialog } from '@/components/shared/reason-dialog'
 import { Can } from '@/components/permissions/can'
 import { PERMISSIONS, usePermission } from '@/lib/permissions'
+import { DeactivatedNotice } from '@/features/users/deactivated-notice'
+import { useActivateUserMutation } from '@/features/users/users.queries'
 import { WalletPanel } from '@/features/wallet/wallet-panel'
 import { format } from '@/lib/format'
 import { localizedName } from '@/lib/localized-name'
@@ -69,12 +71,14 @@ export function ProviderDetailPage({ storeId }: ProviderDetailPageProps) {
   const verifyMutation = useToggleVerificationMutation()
   const blockMutation = useBlockProviderMutation()
   const unblockMutation = useUnblockProviderMutation()
+  const activateOwnerMutation = useActivateUserMutation()
 
   const [approveOpen, setApproveOpen] = useState(false)
   const [rejectOpen, setRejectOpen] = useState(false)
   const [verifyOpen, setVerifyOpen] = useState(false)
   const [blockOpen, setBlockOpen] = useState(false)
   const [unblockOpen, setUnblockOpen] = useState(false)
+  const [activateOwnerOpen, setActivateOwnerOpen] = useState(false)
 
   const canViewWallet = usePermission(PERMISSIONS.wallets.view)
 
@@ -109,6 +113,7 @@ export function ProviderDetailPage({ storeId }: ProviderDetailPageProps) {
   const countryLabel = provider.country ? localizedName(provider.country, i18n) : null
 
   const ownerStatus = provider.owner.accountStatus
+  const isOwnerDeactivated = ownerStatus === 'suspended'
 
   const subtitle = (
     <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1">
@@ -137,6 +142,14 @@ export function ProviderDetailPage({ storeId }: ProviderDetailPageProps) {
 
   const actions = (
     <>
+      {isOwnerDeactivated && (
+        <Can permission={PERMISSIONS.users.activate}>
+          <Button size="sm" onClick={() => setActivateOwnerOpen(true)}>
+            <CheckCircle className="size-4" aria-hidden />
+            {t('users:actions.activate')}
+          </Button>
+        </Can>
+      )}
       {provider.status === 'pending' && (
         <>
           <Can permission={PERMISSIONS.providers.approve}>
@@ -199,6 +212,10 @@ export function ProviderDetailPage({ storeId }: ProviderDetailPageProps) {
         onBack={() => navigate({ to: '/providers' })}
         actions={actions}
       />
+
+      {isOwnerDeactivated && (
+        <DeactivatedNotice isSeller isStoreBlocked={provider.status === 'blocked'} />
+      )}
 
       <Tabs defaultValue="overview" className="gap-6">
         <TabsList>
@@ -399,6 +416,19 @@ export function ProviderDetailPage({ storeId }: ProviderDetailPageProps) {
           })
         }}
         isLoading={unblockMutation.isPending}
+      />
+      <ConfirmDialog
+        open={activateOwnerOpen}
+        onOpenChange={setActivateOwnerOpen}
+        title={t('users:activate_dialog.title', { name: provider.owner.fullName })}
+        description={t('users:activate_dialog.description', { name: provider.owner.fullName })}
+        confirmLabel={t('users:actions.activate')}
+        onConfirm={() => {
+          activateOwnerMutation.mutate(provider.owner.id, {
+            onSettled: () => setActivateOwnerOpen(false),
+          })
+        }}
+        isLoading={activateOwnerMutation.isPending}
       />
     </div>
   )
