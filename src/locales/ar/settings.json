@@ -111,7 +111,10 @@
       "retry": "إعادة المحاولة",
       "unsaved": "تغييرات غير محفوظة"
     },
-    "rule_off": "متوقفة"
+    "rule_off": "متوقفة",
+    "sections_aria": "أقسام الإعدادات",
+    "section_error": "يحتوي على أخطاء",
+    "fix_sections": "صحّح الأخطاء في: {{sections}}"
   },
   "validation": {
     "rate_min": "يجب أن يكون السعر 1 على الأقل.",
