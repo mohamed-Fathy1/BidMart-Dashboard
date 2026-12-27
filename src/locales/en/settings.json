@@ -4,7 +4,7 @@
   "read_only_hint": "You have view-only access. Contact an administrator to change these settings.",
   "system": {
     "title": "System settings",
-    "description": "Exchange rate, commissions, tax, shipping, payment windows, contact channels, and social links.",
+    "description": "Exchange rate, commissions, tax, shipping, payment windows, automatic deactivation, contact channels, and social links.",
     "read_only_hint": "You have view-only access. Contact an administrator to change these settings.",
     "last_updated": "Last updated {{date}}",
     "sections": {
@@ -19,6 +19,10 @@
       "payment_windows": {
         "title": "Payment windows",
         "description": "How long buyers and winners have to pay or claim before the order is cancelled or redrawn."
+      },
+      "auto_deactivation": {
+        "title": "Automatic deactivation",
+        "description": "Deactivates an account after this many failures in a row. A deactivated user can log in and view everything but cannot act. Set a limit to 0 to turn that rule off."
       },
       "contact": {
         "title": "Contact",
@@ -57,11 +61,21 @@
       "order_payment_window_minutes": "Buy Now payment window",
       "order_payment_window_minutes_hint": "Minutes a Buy Now order can stay unpaid before it is cancelled.",
       "auction_payment_window_minutes": "Auction payment window",
-      "auction_payment_window_minutes_hint": "Minutes an auction winner has to complete payment.",
+      "auction_payment_window_minutes_hint": "Minutes an auction winner has to complete payment. A longer window keeps an unpaid product reserved longer. Applies to new orders only.",
+      "auction_payment_grace_minutes": "Auction payment grace",
+      "auction_payment_grace_minutes_hint": "Extra minutes to wait when the winner had already started a card payment. Whole minutes. 0 means no wait.",
       "offer_payment_window_hours": "Offer payment window",
       "offer_payment_window_hours_hint": "Hours an accepted-offer order can stay unpaid before it is cancelled. Whole hours.",
       "giveaway_claim_deadline_hours": "Giveaway claim deadline",
       "giveaway_claim_deadline_hours_hint": "Hours a giveaway winner has to claim the prize before it is drawn again.",
+      "buyer_unpaid_same_show_limit": "Buyer rule A: same live show",
+      "buyer_unpaid_same_show_limit_hint": "Unpaid auction wins in a row, in the same live show.",
+      "buyer_unpaid_multi_show_limit": "Buyer rule B: different live shows",
+      "buyer_unpaid_multi_show_limit_hint": "Unpaid auction wins in a row, across different live shows.",
+      "seller_cancel_same_show_limit": "Seller rule A: same live show",
+      "seller_cancel_same_show_limit_hint": "Cancelled orders in a row, from the same live show.",
+      "seller_cancel_multi_show_limit": "Seller rule B: different live shows",
+      "seller_cancel_multi_show_limit_hint": "Cancelled orders in a row, from different live shows.",
       "email": "Support email",
       "phone_numbers": "Phone numbers",
       "whatsapp_numbers": "WhatsApp numbers",
@@ -96,7 +110,8 @@
       "reset": "Reset",
       "retry": "Retry",
       "unsaved": "Unsaved changes"
-    }
+    },
+    "rule_off": "Off"
   },
   "validation": {
     "rate_min": "Rate must be at least 1.",
@@ -113,6 +128,7 @@
     "weight_min": "Enter a weight of at least 0.001 kg.",
     "dimension_min": "Enter a length of at least 0.01 cm.",
     "whole_min_one": "Enter a whole number of at least 1.",
+    "whole_min_zero": "Enter a whole number of 0 or more.",
     "max_decimals_2": "Use at most 2 decimal places.",
     "max_decimals_3": "Use at most 3 decimal places."
   },

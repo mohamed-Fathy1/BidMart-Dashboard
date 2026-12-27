@@ -27,6 +27,9 @@ export function useUpdateSystemSettingsMutation() {
     errorKey: 'settings:errors.update_failed',
     // The server names the rejected fields only in English; the client schema
     // mirrors the DTO, so this fires only when the two drift apart.
-    errorKeyByCode: { VALIDATION_FAILED: 'settings:errors.validation_failed' },
+    errorKeyByCode: {
+      VALIDATION_FAILED: 'settings:errors.validation_failed',
+      VALIDATION_ERROR: 'settings:errors.validation_failed',
+    },
   })
 }

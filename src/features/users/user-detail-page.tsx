@@ -28,6 +28,7 @@ import { PERMISSIONS, usePermission } from '@/lib/permissions'
 import { format } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { providerAccountStatusForSellerBadge } from '@/features/providers/providers.api'
+import { DeactivatedNotice } from '@/features/users/deactivated-notice'
 import { WalletPanel } from '@/features/wallet/wallet-panel'
 import {
   useUserDetailQuery,
@@ -93,6 +94,7 @@ export function UserDetailPage({ userId }: UserDetailPageProps) {
   const title = displayName(user) || t('users:detail.page_title')
   const { account_status: accountStatus } = user
   const showActivate = accountStatus === 'banned' || accountStatus === 'suspended'
+  const isDeactivated = accountStatus === 'suspended'
   const showSuspend = accountStatus === 'active'
   const showBan = accountStatus !== 'banned'
 
@@ -143,6 +145,8 @@ export function UserDetailPage({ userId }: UserDetailPageProps) {
         onBack={() => navigate({ to: '/users' })}
         actions={actions}
       />
+
+      {isDeactivated && <DeactivatedNotice isSeller={user.role === 'seller'} />}
 
       <UserHeroCard user={user} />
 
