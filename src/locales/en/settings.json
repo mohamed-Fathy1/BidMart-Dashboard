@@ -111,7 +111,10 @@
       "retry": "Retry",
       "unsaved": "Unsaved changes"
     },
-    "rule_off": "Off"
+    "rule_off": "Off",
+    "sections_aria": "Settings sections",
+    "section_error": "Has errors",
+    "fix_sections": "Fix the errors in: {{sections}}"
   },
   "validation": {
     "rate_min": "Rate must be at least 1.",
