@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Banknote, Phone, Share2, Timer, Truck, UserX, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useSectionScroll } from '@/features/settings/use-section-scroll'
 import { SETTINGS_SECTIONS, type SettingsSection } from '@/features/settings/settings-sections'
 
 const SECTION_ICONS: Record<SettingsSection, LucideIcon> = {
@@ -14,20 +15,21 @@ const SECTION_ICONS: Record<SettingsSection, LucideIcon> = {
 }
 
 interface SettingsSectionNavProps {
-  active: SettingsSection
+  section: SettingsSection
   dirtySections: ReadonlySet<SettingsSection>
   errorSections: ReadonlySet<SettingsSection>
-  onSelect: (section: SettingsSection) => void
+  onSectionChange: (section: SettingsSection) => void
 }
 
 /** Stays in place while the form scrolls: a list beside it from `lg` up, a row above it below that. */
 export function SettingsSectionNav({
-  active,
+  section: requested,
   dirtySections,
   errorSections,
-  onSelect,
+  onSectionChange,
 }: SettingsSectionNavProps) {
   const { t } = useTranslation()
+  const { active, selectSection } = useSectionScroll(requested, onSectionChange)
   const navRef = useRef<HTMLElement>(null)
 
   // Scrolls only the row itself. `scrollIntoView` would also cancel a smooth scroll of the page.
@@ -57,7 +59,7 @@ export function SettingsSectionNav({
               <button
                 type="button"
                 aria-current={section === active ? 'location' : undefined}
-                onClick={() => onSelect(section)}
+                onClick={() => selectSection(section)}
                 className={cn(
                   'flex h-9 w-full items-center gap-2 rounded-md px-3 text-sm font-medium whitespace-nowrap outline-none transition-colors duration-(--duration-hover) ease-(--ease-default) focus-visible:ring-[3px] focus-visible:ring-ring/50',
                   section === active

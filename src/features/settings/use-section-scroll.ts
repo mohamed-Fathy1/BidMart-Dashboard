@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { SETTINGS_SECTIONS, type SettingsSection } from '@/features/settings/settings-sections'
 
 export const sectionElementId = (section: SettingsSection) => `settings-${section}`
@@ -21,63 +21,82 @@ function sectionInView(scroller: HTMLElement): SettingsSection {
   return current
 }
 
+const SCROLL_SETTLE_MS = 150
+
 /**
- * Keeps the active section and the scroll position of `<main>` in step. Scrolling reports the
- * section in view; a section that arrives any other way (link, reload, click) is scrolled to.
+ * Keeps the active section and the scroll position of `<main>` in step. Call it from the section
+ * list, not the page: `active` changes mid-scroll, and re-rendering the whole form then drops
+ * frames. `onSectionChange` re-renders the page, so it waits until scrolling stops.
  */
 export function useSectionScroll(
   section: SettingsSection,
   onSectionChange: (section: SettingsSection) => void,
-  ready: boolean,
 ) {
-  const shownRef = useRef<SettingsSection>(SETTINGS_SECTIONS[0])
-  // Set while a chosen section scrolls into place, so the ones it passes are not reported.
+  const [active, setActive] = useState<SettingsSection>(SETTINGS_SECTIONS[0])
+  const activeRef = useRef(active)
+  // The last section this hook reported or scrolled to. Any other `section` came from outside.
+  const reportedRef = useRef(active)
+  // Set while a chosen section scrolls into place, so the ones it passes are not highlighted.
   const lockedRef = useRef(false)
 
-  const scrollToSection = useCallback((target: SettingsSection, smooth: boolean) => {
-    lockedRef.current = true
-    shownRef.current = target
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    document
-      .getElementById(sectionElementId(target))
-      ?.scrollIntoView({ block: 'start', behavior: smooth && !reduceMotion ? 'smooth' : 'auto' })
+  const activate = useCallback((next: SettingsSection) => {
+    if (next === activeRef.current) return
+    activeRef.current = next
+    setActive(next)
   }, [])
 
-  useEffect(() => {
-    if (ready && section !== shownRef.current) scrollToSection(section, false)
-  }, [ready, section, scrollToSection])
+  const scrollToSection = useCallback(
+    (target: SettingsSection, smooth: boolean) => {
+      lockedRef.current = true
+      activate(target)
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      document
+        .getElementById(sectionElementId(target))
+        ?.scrollIntoView({ block: 'start', behavior: smooth && !reduceMotion ? 'smooth' : 'auto' })
+    },
+    [activate],
+  )
 
   useEffect(() => {
-    if (!ready) return
+    if (section === reportedRef.current) return
+    reportedRef.current = section
+    scrollToSection(section, false)
+  }, [section, scrollToSection])
+
+  useEffect(() => {
     const scroller = document
       .getElementById(sectionElementId(SETTINGS_SECTIONS[0]))
       ?.closest('main')
     if (!scroller) return
 
-    const unlock = () => {
-      lockedRef.current = false
+    let settleTimer: number | undefined
+    const report = () => {
+      if (activeRef.current === reportedRef.current) return
+      reportedRef.current = activeRef.current
+      onSectionChange(activeRef.current)
     }
     const onScroll = () => {
-      if (lockedRef.current) return
-      const current = sectionInView(scroller)
-      if (current === shownRef.current) return
-      shownRef.current = current
-      onSectionChange(current)
+      window.clearTimeout(settleTimer)
+      settleTimer = window.setTimeout(report, SCROLL_SETTLE_MS)
+      if (!lockedRef.current) activate(sectionInView(scroller))
+    }
+    const unlock = () => {
+      lockedRef.current = false
     }
     scroller.addEventListener('scroll', onScroll, { passive: true })
     for (const type of USER_SCROLL_EVENTS)
       scroller.addEventListener(type, unlock, { passive: true })
     return () => {
+      window.clearTimeout(settleTimer)
       scroller.removeEventListener('scroll', onScroll)
       for (const type of USER_SCROLL_EVENTS) scroller.removeEventListener(type, unlock)
     }
-  }, [ready, onSectionChange])
+  }, [activate, onSectionChange])
 
-  return useCallback(
-    (target: SettingsSection) => {
-      scrollToSection(target, true)
-      onSectionChange(target)
-    },
-    [scrollToSection, onSectionChange],
+  const selectSection = useCallback(
+    (target: SettingsSection) => scrollToSection(target, true),
+    [scrollToSection],
   )
+
+  return { active, selectSection }
 }

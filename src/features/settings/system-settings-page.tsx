@@ -43,7 +43,7 @@ import type {
   SocialMediaLinks,
   SystemSettings,
 } from '@/types/api'
-import { sectionElementId, useSectionScroll } from '@/features/settings/use-section-scroll'
+import { sectionElementId } from '@/features/settings/use-section-scroll'
 import type { UpdateSystemSettingsPatch } from '@/features/settings/settings.api'
 
 const COUNTRY_CODE_REGEX = /^\+\d{1,4}$/
@@ -416,8 +416,6 @@ export function SystemSettingsPage({ section, onSectionChange }: SystemSettingsP
     if (settings) loadValues(settings)
   }, [settings, loadValues])
 
-  const selectSection = useSectionScroll(section, onSectionChange, Boolean(settings))
-
   const phoneNumbers = watch('phone_numbers')
   const whatsappNumbers = watch('whatsapp_numbers')
   const deactivationLimits = watch(DEACTIVATION_LIMIT_FIELDS)
@@ -474,10 +472,10 @@ export function SystemSettingsPage({ section, onSectionChange }: SystemSettingsP
 
       <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
         <SettingsSectionNav
-          active={section}
+          section={section}
           dirtySections={dirtySections}
           errorSections={errorSections}
-          onSelect={selectSection}
+          onSectionChange={onSectionChange}
         />
         <div className="min-w-0 flex-1 space-y-6">
           <SettingsPanel section="financial">
